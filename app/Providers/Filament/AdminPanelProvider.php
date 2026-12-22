@@ -37,6 +37,8 @@ class AdminPanelProvider extends PanelProvider
                 'Master Data',
                 'Data Induk',
                 'Bank Bukti',
+                'Mesin Instrumen',
+                'Audit Mutu Internal',
                 'Pengguna',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

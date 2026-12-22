@@ -65,5 +65,32 @@ class AdminUserSeeder extends Seeder
             ]
         );
         $upmFttd->syncRoles(['upm']);
+
+        $fst = Unit::where('kode', 'FST')->first();
+        $mat = Prodi::where('kode', 'MAT')->first();
+
+        $auditorFst = User::updateOrCreate(
+            ['email' => 'auditor.fst@annuqayah.ac.id'],
+            [
+                'name' => 'Auditor Internal (Homebase FST)',
+                'password' => env('SEED_AUDITOR_PASSWORD', 'password'),
+                'unit_id' => $fst?->id,
+                'prodi_id' => $mat?->id,
+                'email_verified_at' => now(),
+            ]
+        );
+        $auditorFst->syncRoles(['auditor']);
+
+        $auditorFttd = User::updateOrCreate(
+            ['email' => 'auditor.fttd@annuqayah.ac.id'],
+            [
+                'name' => 'Auditor Internal (Homebase FTTD)',
+                'password' => env('SEED_AUDITOR_PASSWORD', 'password'),
+                'unit_id' => $fttd?->id,
+                'prodi_id' => $ti?->id,
+                'email_verified_at' => now(),
+            ]
+        );
+        $auditorFttd->syncRoles(['auditor']);
     }
 }

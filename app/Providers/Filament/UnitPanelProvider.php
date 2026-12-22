@@ -12,7 +12,9 @@ use App\Filament\Resources\PenelitianPkmResource;
 use App\Filament\Resources\PrestasiMahasiswaResource;
 use App\Filament\Resources\PublikasiResource;
 use App\Filament\Resources\RekapMahasiswaResource;
+use App\Filament\Resources\SesiPenilaianResource;
 use App\Filament\Resources\SnapshotDataResource;
+use App\Filament\Resources\TemuanAuditResource;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -44,6 +46,7 @@ class UnitPanelProvider extends PanelProvider
             ->navigationGroups([
                 'Data Induk',
                 'Bank Bukti',
+                'Audit Mutu Internal',
             ])
             ->resources([
                 DosenResource::class,
@@ -56,6 +59,8 @@ class UnitPanelProvider extends PanelProvider
                 ImporBatchResource::class,
                 SnapshotDataResource::class,
                 DokumenBuktiResource::class,
+                SesiPenilaianResource::class,
+                TemuanAuditResource::class,
             ])
             ->pages([
                 Dashboard::class,

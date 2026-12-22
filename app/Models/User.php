@@ -68,6 +68,7 @@ class User extends Authenticatable implements FilamentUser
         return match ($panel->getId()) {
             'admin' => $this->hasAnyRole(['super_admin', 'lpm']),
             'unit' => $this->hasAnyRole(['super_admin', 'lpm', 'dekan', 'upm', 'kaprodi', 'gpm', 'unit_data']),
+            'audit' => $this->hasAnyRole(['super_admin', 'lpm', 'auditor', 'asesor_internal']),
             default => false,
         };
     }

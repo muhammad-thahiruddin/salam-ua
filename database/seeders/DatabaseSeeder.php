@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             ProdiSeeder::class,
             StandarSpmiSeeder::class,
             KonfigurasiKonektorSeeder::class,
+            LamInfokomInstrumenSeeder::class,
+            MultiLamCoreSeeder::class,
             AdminUserSeeder::class,
         ]);
     }

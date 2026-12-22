@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class SkorButir extends Model
+{
+    protected $table = 'skor_butir';
+
+    protected $fillable = [
+        'sesi_penilaian_id',
+        'butir_instrumen_id',
+        'skor_mandiri',
+        'skor_auditor',
+        'skor_otomatis',
+        'is_na',
+        'alasan_na',
+        'catatan_prodi',
+        'catatan_auditor',
+        'daftar_tilik',
+        'dinilai_oleh',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'skor_mandiri' => 'decimal:2',
+            'skor_auditor' => 'decimal:2',
+            'skor_otomatis' => 'decimal:2',
+            'is_na' => 'boolean',
+        ];
+    }
+
+    public function sesiPenilaian(): BelongsTo
+    {
+        return $this->belongsTo(SesiPenilaian::class, 'sesi_penilaian_id');
+    }
+
+    public function butir(): BelongsTo
+    {
+        return $this->belongsTo(ButirInstrumen::class, 'butir_instrumen_id');
+    }
+
+    public function penilai(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dinilai_oleh');
+    }
+
+    public function dokumenBukti(): BelongsToMany
+    {
+        return $this->belongsToMany(DokumenBukti::class, 'skor_butir_dokumen_bukti', 'skor_butir_id', 'dokumen_bukti_id')
+            ->withTimestamps();
+    }
+
+    /**
+     * Skor efektif yang dipakai kalkulasi: prioritas skor_auditor -> skor_otomatis -> skor_mandiri.
+     */
+    public function skorEfektif(): ?float
+    {
+        if ($this->is_na) {
+            return null;
+        }
+
+        if ($this->skor_auditor !== null) {
+            return (float) $this->skor_auditor;
+        }
+
+        if ($this->skor_otomatis !== null) {
+            return (float) $this->skor_otomatis;
+        }
+
+        if ($this->skor_mandiri !== null) {
+            return (float) $this->skor_mandiri;
+        }
+
+        return null;
+    }
+}

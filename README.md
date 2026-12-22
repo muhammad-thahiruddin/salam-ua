@@ -16,6 +16,7 @@ Blueprint lengkap arsitektur, model data, peran, dan roadmap tersedia di [`../si
 Cara paling praktis: klik dua kali [`jalankan_simutu.bat`](jalankan_simutu.bat), lalu buka:
 - **Panel LPM / Admin:** `http://127.0.0.1:8010/admin`
 - **Panel Unit (Dekan / UPM / Kaprodi / GPM / Unit Data):** `http://127.0.0.1:8010/unit`
+- **Panel Auditor / Asesor Internal:** `http://127.0.0.1:8010/audit`
 
 Atau melalui PowerShell:
 
@@ -42,6 +43,8 @@ php artisan db:seed --class=PilotTiDemoSeeder
 | `upm.fttd@annuqayah.ac.id` | `password` (`SEED_UPM_PASSWORD`) | `upm` (FTTD) | `/unit` |
 | `gpm.ti@annuqayah.ac.id` | `password` (`SEED_GPM_PASSWORD`) | `gpm` (Prodi TI) | `/unit` |
 | `gpm.pai@annuqayah.ac.id` | `password` (`SEED_GPM_PASSWORD`) | `gpm` (Prodi PAI) | `/unit` |
+| `auditor.fst@annuqayah.ac.id` | `password` (`SEED_AUDITOR_PASSWORD`) | `auditor` (Homebase FST) | `/audit` |
+| `auditor.fttd@annuqayah.ac.id` | `password` (`SEED_AUDITOR_PASSWORD`) | `auditor` (Homebase FTTD) | `/audit` |
 
 > **Penting:** Ganti kata sandi bawaan sebelum digunakan di server produksi.
 
@@ -61,9 +64,22 @@ php artisan db:seed --class=PilotTiDemoSeeder
 - **Matriks Kelengkapan Bukti:** tampilan warna Merah/Kuning/Hijau per Prodi × 16 Standar SPMI
 - **Portal Unit (`/unit`):** panel khusus Dekan, UPM, Kaprodi, GPM, dan Unit Pemilik Data dengan pembatasan akses otomatis sesuai unit/prodi
 
+### Sprint 2 — Mesin Instrumen Multi-LAM (M2), AMI (M4), PDF+QR, & Portal Auditor (Selesai)
+- **M2 Mesin Instrumen Multi-LAM** (`VersiInstrumen`, `KriteriaInstrumen`, `ButirInstrumen` + crosswalk ke 16 Standar SPMI):
+  - **Instrumen Resmi IAPS 2.1 LAM INFOKOM (Nov 2025)** lengkap **82 butir (bobot 400)** beserta syarat kunci C1/C2/C3 (`rerata >= 3.20`, tiap butir `>= 3.00`)
+  - Konfigurasi inti **LAMDIK 3.0**, **LAMEMBA IAU (Biner Melampaui SN Dikti)**, dan **LAMSAMA 3.1 (Rubrik Kualitatif)**
+  - **Template & Importer Excel Instrumen** untuk menambah LAM lain tanpa ubah kode
+  - **Rule Engine & Rumus Kuantitatif Otomatis** (`symfony/expression-language`) terhubung ke `SnapshotData` TS, plus dukungan penandaan **N/A (prodi baru)**
+- **M4 Audit Mutu Internal (AMI) per LAM:**
+  - **Siklus AMI** dengan tombol **Buat Sesi AMI Massal** otomatis sesuai LAM prodi
+  - **Penugasan Auditor** dengan blokir otomatis **konflik kepentingan homebase** (prodi/fakultas sama) dan **bentrok jadwal sesi pagi/siang**
+  - **Lembar Kerja Auditor Digital & Evaluasi Diri** (rubrik 4–1, skor otomatis, skor mandiri, skor auditor, tautan Bank Bukti, daftar tilik)
+  - **Register Temuan & PTK** dengan siklus hidup lengkap (`Draf → Konfirmasi → PTK → Verifikasi → Selesai`)
+  - **Cetak PDF Berkop LPM + TTD/Stempel + QR Code Verifikasi** (Surat Tugas, Formulir Temuan, Berita Acara) dengan halaman verifikasi publik `/verifikasi/{token}`
+- **Portal Auditor (`/audit`)** khusus Auditor / Asesor Internal
+
 ### Sprint Berikutnya
-- **Sprint 2:** M2 Mesin Instrumen Multi-LAM (prioritas LAM INFOKOM, LAMDIK, LAMEMBA, LAMSAMA) + M4 Audit Mutu Internal (AMI) per LAM + Dokumen PDF berkop & QR
-- **Sprint 3:** M7 Kuesioner Anonim / EDOM / Tracer Study + M6 Portal Asesor + M5 Simulasi Akreditasi
+- **Sprint 3:** M7 Kuesioner Anonim / EDOM / Tracer Study + M6 Portal Asesor + M5 Simulasi Akreditasi (AK 2 Asesor, Rekonsiliasi & What-If) + M3 PPEPP/RTM
 
 ## Menjalankan Pengujian
 
