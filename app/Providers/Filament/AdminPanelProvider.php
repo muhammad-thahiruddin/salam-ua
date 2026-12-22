@@ -35,6 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 'Master Data',
+                'Data Induk',
+                'Bank Bukti',
                 'Pengguna',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

@@ -68,4 +68,49 @@ class Prodi extends Model
     {
         return $this->hasMany(User::class, 'prodi_id');
     }
+
+    public function dosens(): HasMany
+    {
+        return $this->hasMany(Dosen::class, 'prodi_id');
+    }
+
+    public function rekapMahasiswa(): HasMany
+    {
+        return $this->hasMany(RekapMahasiswa::class, 'prodi_id');
+    }
+
+    public function publikasi(): HasMany
+    {
+        return $this->hasMany(Publikasi::class, 'prodi_id');
+    }
+
+    public function penelitianPkm(): HasMany
+    {
+        return $this->hasMany(PenelitianPkm::class, 'prodi_id');
+    }
+
+    public function kerjaSama(): HasMany
+    {
+        return $this->hasMany(KerjaSama::class, 'prodi_id');
+    }
+
+    public function prestasiMahasiswa(): HasMany
+    {
+        return $this->hasMany(PrestasiMahasiswa::class, 'prodi_id');
+    }
+
+    public function keuanganProdi(): HasMany
+    {
+        return $this->hasMany(KeuanganProdi::class, 'prodi_id');
+    }
+
+    public function snapshots(): HasMany
+    {
+        return $this->hasMany(SnapshotData::class, 'prodi_id');
+    }
+
+    public function dokumenBukti(): HasMany
+    {
+        return $this->hasMany(DokumenBukti::class, 'prodi_id');
+    }
 }

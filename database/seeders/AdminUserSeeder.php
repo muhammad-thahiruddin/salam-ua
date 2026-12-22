@@ -13,7 +13,9 @@ class AdminUserSeeder extends Seeder
     {
         $lpm = Unit::where('kode', 'LPM')->first();
         $ftk = Unit::where('kode', 'FTK')->first();
+        $fttd = Unit::where('kode', 'FTTD')->first();
         $pai = Prodi::where('kode', 'PAI')->first();
+        $ti = Prodi::where('kode', 'TI')->first();
 
         $admin = User::updateOrCreate(
             ['email' => 'admin@annuqayah.ac.id'],
@@ -27,7 +29,7 @@ class AdminUserSeeder extends Seeder
         );
         $admin->syncRoles(['super_admin']);
 
-        $gpm = User::updateOrCreate(
+        $gpmPai = User::updateOrCreate(
             ['email' => 'gpm.pai@annuqayah.ac.id'],
             [
                 'name' => 'GPM PAI (Contoh)',
@@ -37,6 +39,31 @@ class AdminUserSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        $gpm->syncRoles(['gpm']);
+        $gpmPai->syncRoles(['gpm']);
+
+        // Akun pilot FTTD / Prodi Teknologi Informasi (untuk uji panel /unit & validasi berjenjang)
+        $gpmTi = User::updateOrCreate(
+            ['email' => 'gpm.ti@annuqayah.ac.id'],
+            [
+                'name' => 'GPM Teknologi Informasi',
+                'password' => env('SEED_GPM_PASSWORD', 'password'),
+                'unit_id' => $fttd?->id,
+                'prodi_id' => $ti?->id,
+                'email_verified_at' => now(),
+            ]
+        );
+        $gpmTi->syncRoles(['gpm']);
+
+        $upmFttd = User::updateOrCreate(
+            ['email' => 'upm.fttd@annuqayah.ac.id'],
+            [
+                'name' => 'UPM Fakultas Teknik & Transformasi Digital',
+                'password' => env('SEED_UPM_PASSWORD', 'password'),
+                'unit_id' => $fttd?->id,
+                'prodi_id' => null,
+                'email_verified_at' => now(),
+            ]
+        );
+        $upmFttd->syncRoles(['upm']);
     }
 }

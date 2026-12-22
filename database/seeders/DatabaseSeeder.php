@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
             LembagaAkreditasiSeeder::class,
             UnitSeeder::class,
             ProdiSeeder::class,
+            StandarSpmiSeeder::class,
+            KonfigurasiKonektorSeeder::class,
             AdminUserSeeder::class,
         ]);
     }

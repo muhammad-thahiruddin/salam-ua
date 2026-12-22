@@ -7,65 +7,63 @@ Blueprint lengkap arsitektur, model data, peran, dan roadmap tersedia di [`../si
 ## Teknologi
 
 - **PHP** 8.3 (ekstensi: `curl`, `exif`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `pdo_sqlite`, `sqlite3`, `zip`)
-- **Laravel** 12
-- **Filament** 4 (panel admin `/admin`)
+- **Laravel** 12 · **Filament** 4 (panel `/admin` & `/unit`)
 - **Database**: SQLite untuk pengembangan lokal, MySQL 8 / MariaDB untuk produksi
-- **Paket utama**: `spatie/laravel-permission` (RBAC), `spatie/laravel-activitylog` (audit log)
+- **Paket utama**: `spatie/laravel-permission` (RBAC), `spatie/laravel-activitylog` (audit log), `openspout/openspout` (impor/ekspor `.xlsx`)
 
-## Setup Lokal (Windows dengan Toolchain Portabel)
+## Setup & Menjalankan di Lokal (Windows)
 
-Proyek ini dapat dijalankan tanpa instalasi sistem (tanpa hak administrator) menggunakan PHP & Composer portabel di `../.tools/`:
+Cara paling praktis: klik dua kali [`jalankan_simutu.bat`](jalankan_simutu.bat), lalu buka:
+- **Panel LPM / Admin:** `http://127.0.0.1:8010/admin`
+- **Panel Unit (Dekan / UPM / Kaprodi / GPM / Unit Data):** `http://127.0.0.1:8010/unit`
+
+Atau melalui PowerShell:
 
 ```powershell
-# Tambahkan PHP & Composer portabel ke PATH sesi PowerShell
 $env:Path = "e:\projects\ami_ua_2026\.tools\php;e:\projects\ami_ua_2026\.tools\composer;" + $env:Path
-
-# Masuk ke folder aplikasi
 Set-Location e:\projects\ami_ua_2026\simutu-ua
-
-# Pasang dependensi (bila baru clone)
-php e:\projects\ami_ua_2026\.tools\composer\composer.phar install
-
-# Salin konfigurasi lingkungan dan generate key
-Copy-Item .env.example .env
-php artisan key:generate
-
-# Jalankan migrasi & seeder data awal Universitas Annuqayah
-php artisan migrate:fresh --seed
-
-# Jalankan server lokal
-php artisan serve --port=8010
+php artisan migrate --seed
+php artisan serve --host=127.0.0.1 --port=8010
 ```
 
-Akses panel admin di `http://127.0.0.1:8010/admin`.
+### Opsional: Isi Data Demo Pilot Prodi Teknologi Informasi (LAM INFOKOM)
+
+Database bawaan sengaja tidak diisi data fiktif operasional agar tidak bercampur dengan data riil. Jika ingin langsung mencoba kalkulasi metrik TS, Snapshot, dan Matriks Kelengkapan Bank Bukti dengan contoh data Prodi Teknologi Informasi:
+
+```powershell
+php artisan db:seed --class=PilotTiDemoSeeder
+```
 
 ## Akun Default (Seeder Lokal)
 
-| Email | Password Default | Peran | Akses `/admin` |
+| Email | Password Default | Peran | Panel |
 | :--- | :--- | :--- | :--- |
-| `admin@annuqayah.ac.id` | `password` (`SEED_ADMIN_PASSWORD`) | `super_admin` | Diizinkan |
-| `gpm.pai@annuqayah.ac.id` | `password` (`SEED_GPM_PASSWORD`) | `gpm` | Ditolak (403) |
+| `admin@annuqayah.ac.id` | `password` (`SEED_ADMIN_PASSWORD`) | `super_admin` | `/admin` & `/unit` |
+| `upm.fttd@annuqayah.ac.id` | `password` (`SEED_UPM_PASSWORD`) | `upm` (FTTD) | `/unit` |
+| `gpm.ti@annuqayah.ac.id` | `password` (`SEED_GPM_PASSWORD`) | `gpm` (Prodi TI) | `/unit` |
+| `gpm.pai@annuqayah.ac.id` | `password` (`SEED_GPM_PASSWORD`) | `gpm` (Prodi PAI) | `/unit` |
 
-> **Penting:** Ganti kata sandi bawaan atau atur `SEED_ADMIN_PASSWORD` pada `.env` sebelum digunakan di lingkungan produksi.
+> **Penting:** Ganti kata sandi bawaan sebelum digunakan di server produksi.
 
-## Cakupan Sprint 0 (Selesai)
+## Progres Implementasi
 
-- Kerangka Laravel 12 + Filament 4 panel `/admin` (tema Emerald, bahasa Indonesia)
-- Autentikasi, RBAC 12 peran (`super_admin`, `lpm`, `pimpinan_univ`, `dekan`, `upm`, `kaprodi`, `gpm`, `unit_data`, `auditor`, `asesor_internal`, `asesor_eksternal`, `responden`), dan log aktivitas model
-- Master data dan seeder riil UA:
-  - **10 Unit** (UA, LPM, 7 Fakultas, Pascasarjana)
-  - **9 Lembaga Akreditasi** (BAN-PT, LAMDIK, LAMEMBA, LAM INFOKOM, LAMSAMA, LAM Teknik, LAMSPAK, LAM-PTPI, LAMGAMA)
-  - **23 Program Studi** terpetakan ke lembaga akreditasi masing-masing (termasuk TP & IAT → LAMGAMA, Hukum Bisnis status `baru`)
-  - **Status Akreditasi** (SK Prodi & APT) dengan indikator peringatan masa berlaku (`abu`, `merah <12 bln`, `kuning <24 bln`, `hijau`) dan unggah PDF privat
-- Dashboard widget: ringkasan statistik & grafik distribusi prodi per lembaga akreditasi
+### Sprint 0 — Fondasi & Master Data (Selesai)
+- Laravel 12 + Filament 4 panel `/admin` (tema Emerald, bahasa Indonesia), RBAC 12 peran, audit log
+- Master data riil UA: **10 Unit**, **9 Lembaga Akreditasi**, **23 Program Studi** (termasuk TP & IAT → LAMGAMA, HB status `baru`), **Status Akreditasi** dengan indikator masa berlaku & unggah SK PDF privat
 
-## Rencana Modul Berikutnya
+### Sprint 1 — Data Induk (M0), Bank Bukti (M1), & Portal Unit (Selesai)
+- **Master 16 Standar SPMI** (14 Standar SN Dikti Permendiktisaintek 39/2025 + 2 Standar Tambahan BAB III)
+- **M0 Data Induk (7 domain):** Dosen (DTPS/Praktisi), Rekap Mahasiswa & Lulusan (TS), Publikasi/Sitasi/HKI, Penelitian & PkM, Kerja Sama (MoU/MoA/IA), Prestasi Mahasiswa, Keuangan Prodi
+- **Konfigurasi Konektor & Fallback:** pengaturan sumber aktif (`API` / `Excel` / `Manual`) per domain
+- **Impor Excel (Staging & Validasi):** unduh template `.xlsx` siap isi untuk 7 domain, unggah ke tabel staging, cek baris valid/error, lalu promosikan ke data resmi
+- **Snapshot Data TS:** kalkulator otomatis metrik lintas LAM untuk jendela `TS-2` s.d. `TS` (`% S3`, `% ≥Lektor`, `rasio mhs/DTPS`, dana penelitian/DTPS/thn, publikasi, dll.) dengan fitur **Bekukan Snapshot** untuk mengunci angka akreditasi
+- **M1 Bank Bukti Hybrid:** unggah berkas privat (maks. 20 MB) atau tautan Google Drive (dengan cek tautan otomatis), riwayat versi (`v1`, `v2`, ...), penandaan banyak-ke-banyak ke Standar SPMI & Kode Butir LAM, pewarisan bukti tingkat Universitas & Fakultas, alur validasi berjenjang (`Draf → Diajukan GPM → Divalidasi UPM → Terverifikasi LPM`) dengan **pemisahan kewenangan**
+- **Matriks Kelengkapan Bukti:** tampilan warna Merah/Kuning/Hijau per Prodi × 16 Standar SPMI
+- **Portal Unit (`/unit`):** panel khusus Dekan, UPM, Kaprodi, GPM, dan Unit Pemilik Data dengan pembatasan akses otomatis sesuai unit/prodi
 
-1. **M0 Data Induk & Konektor** (dosen, mahasiswa, publikasi, PkM, kerja sama, prestasi, snapshot TS, fallback Excel/manual)
-2. **M1 Bank Bukti** (penyimpanan hybrid server + tautan Drive, penandaan banyak-ke-banyak, validasi berjenjang)
-3. **M2 Mesin Instrumen Multi-LAM** (versi, kriteria, butir, rubrik, rumus kuantitatif, crosswalk SPMI)
-4. **M3 PPEPP / SPMI** & **M4 Audit Mutu Internal (AMI)**
-5. **M5 Simulasi Akreditasi**, **M6 Portal Asesor**, & **M7 Kuesioner Anonim / Tracer Study**
+### Sprint Berikutnya
+- **Sprint 2:** M2 Mesin Instrumen Multi-LAM (prioritas LAM INFOKOM, LAMDIK, LAMEMBA, LAMSAMA) + M4 Audit Mutu Internal (AMI) per LAM + Dokumen PDF berkop & QR
+- **Sprint 3:** M7 Kuesioner Anonim / EDOM / Tracer Study + M6 Portal Asesor + M5 Simulasi Akreditasi
 
 ## Menjalankan Pengujian
 

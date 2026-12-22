@@ -65,11 +65,11 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        if ($panel->getId() === 'admin') {
-            return $this->hasAnyRole(['super_admin', 'lpm']);
-        }
-
-        return false;
+        return match ($panel->getId()) {
+            'admin' => $this->hasAnyRole(['super_admin', 'lpm']),
+            'unit' => $this->hasAnyRole(['super_admin', 'lpm', 'dekan', 'upm', 'kaprodi', 'gpm', 'unit_data']),
+            default => false,
+        };
     }
 
     public function unit(): BelongsTo
