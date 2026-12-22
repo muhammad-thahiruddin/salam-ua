@@ -96,11 +96,8 @@ class SimulasiWhatIf extends Page
             $sim['persen_lulus_tepat_waktu'] = min(100.0, $this->targetPersenKtw);
         }
 
-        $versi = VersiInstrumen::where('lembaga_akreditasi_id', $prodi->lembaga_akreditasi_id)
-            ->where('aktif', true)
-            ->with('kriteria.butir')
-            ->latest('id')
-            ->first();
+        $versi = VersiInstrumen::aktifUntukProdi($prodi);
+        $versi?->load('kriteria.butir');
 
         $perbandingan = [];
         if ($versi) {

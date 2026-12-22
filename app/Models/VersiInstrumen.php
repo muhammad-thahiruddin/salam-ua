@@ -74,4 +74,24 @@ class VersiInstrumen extends Model
     {
         return $this->hasMany(SesiPenilaian::class, 'versi_instrumen_id');
     }
+
+    /**
+     * Memilih versi instrumen aktif terbaik untuk prodi:
+     * memprioritaskan kecocokan jenjang (S1/S2) dan menghindari instrumen APT Institusi ('PT').
+     */
+    public static function aktifUntukProdi(Prodi $prodi): ?self
+    {
+        return static::query()
+            ->where('lembaga_akreditasi_id', $prodi->lembaga_akreditasi_id)
+            ->where('aktif', true)
+            ->where('jenjang', $prodi->jenjang->value)
+            ->latest('id')
+            ->first()
+            ?? static::query()
+                ->where('lembaga_akreditasi_id', $prodi->lembaga_akreditasi_id)
+                ->where('aktif', true)
+                ->where('jenjang', '!=', 'PT')
+                ->latest('id')
+                ->first();
+    }
 }

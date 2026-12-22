@@ -105,10 +105,7 @@ class SesiPenilaianResource extends Resource
                             if (! $prodi) {
                                 return;
                             }
-                            $versi = VersiInstrumen::where('lembaga_akreditasi_id', $prodi->lembaga_akreditasi_id)
-                                ->where('aktif', true)
-                                ->latest('id')
-                                ->first();
+                            $versi = VersiInstrumen::aktifUntukProdi($prodi);
                             if ($versi) {
                                 $set('versi_instrumen_id', $versi->id);
                             }

@@ -11,6 +11,7 @@ use App\Models\LembagaAkreditasi;
 use App\Models\StandarSpmi;
 use App\Models\VersiInstrumen;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Seeder Instrumen Resmi PENUH IAPS 3.1 LAMSAMA — Program Sarjana (sesuai Permendiktisaintek 39/2025).
@@ -20,6 +21,13 @@ use Illuminate\Database\Seeder;
 class LamsamaInstrumenSeeder extends Seeder
 {
     public function run(): void
+    {
+        DB::transaction(function (): void {
+            $this->seedData();
+        });
+    }
+
+    private function seedData(): void
     {
         $lamsama = LembagaAkreditasi::where('kode', 'LAMSAMA')->firstOrFail();
         $standarMap = StandarSpmi::pluck('id', 'kode')->all();

@@ -11,6 +11,7 @@ use App\Models\LembagaAkreditasi;
 use App\Models\StandarSpmi;
 use App\Models\VersiInstrumen;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Seeder Instrumen Resmi PENUH IAPSK 3.0 LAMDIK — Program Sarjana (Desember 2025).
@@ -21,6 +22,13 @@ use Illuminate\Database\Seeder;
 class LamdikInstrumenSeeder extends Seeder
 {
     public function run(): void
+    {
+        DB::transaction(function (): void {
+            $this->seedData();
+        });
+    }
+
+    private function seedData(): void
     {
         $lamdik = LembagaAkreditasi::where('kode', 'LAMDIK')->firstOrFail();
         $standarMap = StandarSpmi::pluck('id', 'kode')->all();

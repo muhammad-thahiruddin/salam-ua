@@ -118,10 +118,7 @@ class SiklusAmiResource extends Resource
                                 continue;
                             }
 
-                            $versi = VersiInstrumen::where('lembaga_akreditasi_id', $prodi->lembaga_akreditasi_id)
-                                ->where('aktif', true)
-                                ->orderByDesc('id')
-                                ->first();
+                            $versi = VersiInstrumen::aktifUntukProdi($prodi);
 
                             if (! $versi) {
                                 $dilewati[] = "{$prodi->kode} ({$prodi->lembagaAkreditasi?->singkatan})";

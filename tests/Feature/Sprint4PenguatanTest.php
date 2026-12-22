@@ -49,7 +49,7 @@ class Sprint4PenguatanTest extends TestCase
         $this->assertSame(65, $lamdik->butir()->count());
         $this->assertSame(58, $lamemba->butir()->count());
         $this->assertSame(35, $lamsama->butir()->count());
-        $this->assertSame(240, ButirInstrumen::count());
+        $this->assertSame(500, ButirInstrumen::count());
 
         $this->assertEquals(400.0, round((float) $lamdik->butir()->sum('bobot'), 2));
         $this->assertSame(6, $lamdik->butir()->where('is_syarat_perlu', true)->count());
@@ -305,5 +305,108 @@ class Sprint4PenguatanTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin/log-notifikasi')
             ->assertOk();
+    }
+
+    public function test_semua_sembilan_lembaga_dan_apt_memiliki_instrumen_aktif_dan_skoring_valid(): void
+    {
+        $this->assertSame(10, VersiInstrumen::count());
+        $this->assertSame(500, ButirInstrumen::count());
+
+        // 1. Seluruh 23 Prodi Universitas Annuqayah otomatis terpetakan ke instrumen LAM non-PT yang sesuai
+        $semuaProdi = Prodi::with('lembagaAkreditasi')->get();
+        $this->assertSame(23, $semuaProdi->count());
+
+        foreach ($semuaProdi as $prodi) {
+            $versi = VersiInstrumen::aktifUntukProdi($prodi);
+            $this->assertNotNull($versi, "Prodi {$prodi->kode} ({$prodi->lembagaAkreditasi?->kode}) belum memiliki instrumen aktif.");
+            $this->assertSame($prodi->lembaga_akreditasi_id, $versi->lembaga_akreditasi_id);
+            $this->assertNotSame('PT', $versi->jenjang, "Prodi {$prodi->kode} tidak boleh dipetakan ke instrumen APT Institusi.");
+        }
+
+        // Pastikan prodi BAN-PT S1 (HES, HB) memilih BANPT-IAPS-4.0-S1, bukan IAPT-4.0-PT
+        $hes = Prodi::where('kode', 'HES')->firstOrFail();
+        $this->assertSame('BANPT-IAPS-4.0-S1', VersiInstrumen::aktifUntukProdi($hes)?->kode);
+
+        $mesin = app(MesinPenilaianService::class);
+
+        // 2. BAN-PT IAPS 4.0 S1 (50 butir, bobot 400, Syarat Perlu Peringkat Unggul >= 3.50)
+        $banptS1 = VersiInstrumen::where('kode', 'BANPT-IAPS-4.0-S1')->firstOrFail();
+        $this->assertSame(50, $banptS1->butir()->count());
+        $this->assertEquals(400.0, round((float) $banptS1->butir()->sum('bobot'), 2));
+
+        $sesiBanpt = SesiPenilaian::create([
+            'jenis' => JenisSesiPenilaian::SimulasiAk,
+            'prodi_id' => $hes->id,
+            'versi_instrumen_id' => $banptS1->id,
+        ]);
+        $sesiBanpt->skorButir()->update(['skor_auditor' => 3.7]);
+        $hBanptUnggul = $mesin->hitungDanSimpan($sesiBanpt->fresh());
+        $this->assertEquals(370.0, $hBanptUnggul['nilai_akhir']);
+        $this->assertSame('Unggul', $hBanptUnggul['prediksi_peringkat']);
+
+        // Jatuhkan C9.6 (Waktu Tunggu, syarat perlu >= 3.50) ke 3.0 -> tertahan di Baik Sekali!
+        $sesiBanpt->skorButir()->whereHas('butir', fn ($q) => $q->where('kode', 'C9.6'))->update(['skor_auditor' => 3.0]);
+        $hBanptCapped = $mesin->hitungDanSimpan($sesiBanpt->fresh());
+        $this->assertSame('Baik Sekali', $hBanptCapped['prediksi_peringkat']);
+
+        // 3. BAN-PT IAPT 4.0 PT (39 indikator Institusi)
+        $banptApt = VersiInstrumen::where('kode', 'BANPT-IAPT-4.0-PT')->firstOrFail();
+        $this->assertSame('PT', $banptApt->jenjang);
+        $this->assertSame(39, $banptApt->butir()->count());
+
+        // 4. LAM Teknik (TS — 45 butir, bobot 400)
+        $lamTeknik = VersiInstrumen::where('kode', 'LAMTEKNIK-IAPS-S1')->firstOrFail();
+        $this->assertSame(45, $lamTeknik->butir()->count());
+        $this->assertEquals(400.0, round((float) $lamTeknik->butir()->sum('bobot'), 2));
+        $ts = Prodi::where('kode', 'TS')->firstOrFail();
+        $sesiTeknik = SesiPenilaian::create([
+            'jenis' => JenisSesiPenilaian::SimulasiAk,
+            'prodi_id' => $ts->id,
+            'versi_instrumen_id' => $lamTeknik->id,
+        ]);
+        $sesiTeknik->skorButir()->update(['skor_auditor' => 3.8]);
+        $this->assertSame('Unggul (Berlaku 5 Tahun)', $mesin->hitungDanSimpan($sesiTeknik->fresh())['prediksi_peringkat']);
+        $sesiTeknik->skorButir()->whereHas('butir', fn ($q) => $q->where('kode', 'TK-3.2'))->update(['skor_auditor' => 2.0]);
+        $this->assertSame('Terakreditasi', $mesin->hitungDanSimpan($sesiTeknik->fresh())['prediksi_peringkat']);
+
+        // 5. LAMSPAK (IKOM — 36 indikator CRAM, Biner Melampaui)
+        $lamspak = VersiInstrumen::where('kode', 'LAMSPAK-IAPS-S1')->firstOrFail();
+        $this->assertSame(36, $lamspak->butir()->count());
+        $ikom = Prodi::where('kode', 'IKOM')->firstOrFail();
+        $sesiSpak = SesiPenilaian::create([
+            'jenis' => JenisSesiPenilaian::SimulasiAk,
+            'prodi_id' => $ikom->id,
+            'versi_instrumen_id' => $lamspak->id,
+        ]);
+        $sesiSpak->skorButir()->update(['skor_auditor' => 3.0]);
+        $this->assertSame('Unggul (Berlaku 5 Tahun)', $mesin->hitungDanSimpan($sesiSpak->fresh())['prediksi_peringkat']);
+
+        // 6. LAM-PTPI / LAM-PTIP (THP — 42 indikator, bobot 400)
+        $lamPtpi = VersiInstrumen::where('kode', 'LAMPTPI-IAPS-1.0-S1')->firstOrFail();
+        $this->assertSame(42, $lamPtpi->butir()->count());
+        $this->assertEquals(400.0, round((float) $lamPtpi->butir()->sum('bobot'), 2));
+        $thp = Prodi::where('kode', 'THP')->firstOrFail();
+        $sesiPtpi = SesiPenilaian::create([
+            'jenis' => JenisSesiPenilaian::SimulasiAk,
+            'prodi_id' => $thp->id,
+            'versi_instrumen_id' => $lamPtpi->id,
+        ]);
+        $sesiPtpi->skorButir()->update(['skor_auditor' => 3.8]);
+        $this->assertSame('Terakreditasi Unggul', $mesin->hitungDanSimpan($sesiPtpi->fresh())['prediksi_peringkat']);
+
+        // 7. LAMGAMA (TP & IAT — 48 indikator, bobot 400, syarat perlu Moderasi Beragama GM-6.2)
+        $lamgama = VersiInstrumen::where('kode', 'LAMGAMA-IAPS-1.0-S1')->firstOrFail();
+        $this->assertSame(48, $lamgama->butir()->count());
+        $this->assertEquals(400.0, round((float) $lamgama->butir()->sum('bobot'), 2));
+        $tp = Prodi::where('kode', 'TP')->firstOrFail();
+        $sesiGama = SesiPenilaian::create([
+            'jenis' => JenisSesiPenilaian::SimulasiAk,
+            'prodi_id' => $tp->id,
+            'versi_instrumen_id' => $lamgama->id,
+        ]);
+        $sesiGama->skorButir()->update(['skor_auditor' => 3.8]);
+        $this->assertSame('Unggul (Berlaku 5 Tahun)', $mesin->hitungDanSimpan($sesiGama->fresh())['prediksi_peringkat']);
+        $sesiGama->skorButir()->whereHas('butir', fn ($q) => $q->where('kode', 'GM-6.2'))->update(['skor_auditor' => 2.0]);
+        $this->assertSame('Terakreditasi', $mesin->hitungDanSimpan($sesiGama->fresh())['prediksi_peringkat']);
     }
 }

@@ -41,7 +41,7 @@ class MesinInstrumenDanAmiTest extends TestCase
 
     public function test_instrumen_resmi_lam_infokom_82_butir_bobot_400_dan_multi_lam_terseed(): void
     {
-        $this->assertSame(4, VersiInstrumen::count());
+        $this->assertSame(10, VersiInstrumen::count());
 
         $infokom = VersiInstrumen::where('kode', 'LAMINFOKOM-IAPS-2.1-S1')->firstOrFail();
         $this->assertSame(82, $infokom->butir()->count());

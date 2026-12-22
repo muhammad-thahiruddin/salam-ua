@@ -22,6 +22,11 @@ class DatabaseSeeder extends Seeder
             LamdikInstrumenSeeder::class,
             LamembaInstrumenSeeder::class,
             LamsamaInstrumenSeeder::class,
+            BanPtInstrumenSeeder::class,
+            LamTeknikInstrumenSeeder::class,
+            LamspakInstrumenSeeder::class,
+            LamPtpiInstrumenSeeder::class,
+            LamgamaInstrumenSeeder::class,
             SurveiTemplateSeeder::class,
             AdminUserSeeder::class,
         ]);

@@ -91,11 +91,17 @@ php artisan db:seed --class=PilotTiDemoSeeder
 - **M3 PPEPP / SPMI:** repositori **4 Perangkat SPMI berversi**, **Target & Monev Capaian SPMI** per prodi/tahun, dan **Rapat Tinjauan Manajemen (RTM)** dengan penarikan rekap temuan AMI & survei otomatis
 
 ### Sprint 4 — Penguatan Multi-LAM Penuh, Simulasi AK 2 Asesor, LED, Asisten Mutu AI, Heatmap & Notifikasi (Selesai)
-- **4 Instrumen Resmi Lengkap (Total 240 Butir Siap Pakai):**
-  - **LAM INFOKOM IAPS 2.1**: 82 butir (bobot 400, syarat kunci C1/C2/C3)
-  - **LAMDIK IAPSK 3.0 (Buku 4 S1)**: 65 elemen lintas 9 kriteria (bobot 400, 6 Syarat Perlu: `E.15, E.19, E.35, E.49, E.56, E.64`)
-  - **LAMEMBA IAU (DL-9 / 611)**: 58 indikator lintas 7 kriteria (skoring biner melampaui 70%/90%, 8 Syarat Perlu)
-  - **LAMSAMA IAPS 3.1**: 35 indikator lintas 6 kriteria A–F (rubrik kualitatif 4 tingkat, 10 Syarat Perlu)
+- **10 Instrumen Resmi/Terselaraskan — 100% dari 9 Lembaga Akreditasi + APT Institusi (Total 500 Butir Siap Pakai):**
+  - **LAM INFOKOM IAPS 2.1**: 82 butir (bobot 400, syarat kunci C1/C2/C3) — *TI, KB*
+  - **LAMDIK IAPSK 3.0 (Buku 4 S1)**: 65 elemen lintas 9 kriteria (bobot 400, 6 Syarat Perlu) — *PAI, PBA, PIAUD, MPAI*
+  - **LAMEMBA IAU (DL-9 / 611)**: 58 indikator lintas 7 kriteria (skoring biner melampaui 70%/90%, 8 Syarat Perlu) — *ES, PS, BD, MES*
+  - **LAMSAMA IAPS 3.1**: 35 indikator lintas 6 kriteria A–F (rubrik kualitatif 4 tingkat, 10 Syarat Perlu) — *MAT, KIM, BIO, SL*
+  - **BAN-PT IAPS 4.0 Sarjana**: 50 butir lintas 9 kriteria + A/B/D (bobot 400, Syarat Perlu Unggul $\ge 3{,}50$) — *SASINDO, HES, HKI, HB*
+  - **BAN-PT IAPT 4.0 Institusi (APT)**: 39 indikator lintas 4 kriteria PerBAN-PT No. 27/2024 (Budaya Mutu, Relevansi, Akuntabilitas, Diferensiasi Misi) — *Universitas Annuqayah*
+  - **LAM Teknik IAPS Sarjana**: 45 butir lintas 7 kriteria (bobot 400, memuat *Basic Science* $\ge 25$ SKS, *Capstone Design*, K3L Lab) — *TS*
+  - **LAMSPAK IAPS Sarjana**: 36 indikator lintas 4 kriteria CRAM (skoring Pelampauan SN Dikti, 11 Syarat Perlu) — *IKOM*
+  - **LAM-PTPI / LAM-PTIP IAPS 1.0**: 42 indikator lintas 6 kriteria agrokompleks (bobot 400, 10 Syarat Perlu) — *THP*
+  - **LAMGAMA IAPS 1.0 (PSRIA)**: 48 indikator lintas 9 kriteria keagamaan (bobot 400, memuat OBE, integrasi keilmuan & Moderasi Beragama) — *TP, IAT*
 - **Simulasi AK 2 Asesor & Rekonsiliasi:** input skor independen Asesor 1 & Asesor 2 pada lembar kerja butir, deteksi selisih otomatis (badge merah bila deviasi `≥ 1.00`), filter khusus deviasi tinggi, serta tombol **Rekonsiliasi** per butir & **Rekonsiliasi Massal (Rerata)**
 - **Generator Draf LED Otomatis per LAM:** menyusun draf narasi LED terstruktur per kriteria dari Data Induk (Snapshot TS), hasil simulasi/AMI, dan daftar bukti terverifikasi LPM; dapat diunduh sebagai **PDF berkop LPM** atau **Word (`.doc`)** dan otomatis ditampilkan pada **Portal Asesor Eksternal**
 - **Asisten Mutu AI (Gemini API Opsional + Heuristik Lokal):** tombol **Asisten Mutu** pada Sesi AMI/Simulasi untuk analisis kesenjangan, deteksi syarat perlu gagal, saran RTL/PTK, serta tombol **Perkaya LED** pada Pengajuan Akreditasi (otomatis memakai Gemini API bila `GEMINI_API_KEY` diisi di `.env`, atau berjalan mulus offline dengan mesin heuristik lokal)
