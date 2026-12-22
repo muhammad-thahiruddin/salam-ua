@@ -3,17 +3,20 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\MatriksKelengkapanBukti;
+use App\Filament\Pages\SimulasiWhatIf;
 use App\Filament\Resources\DokumenBuktiResource;
 use App\Filament\Resources\DosenResource;
 use App\Filament\Resources\ImporBatchResource;
 use App\Filament\Resources\KerjaSamaResource;
 use App\Filament\Resources\KeuanganProdiResource;
 use App\Filament\Resources\PenelitianPkmResource;
+use App\Filament\Resources\PengajuanAkreditasiResource;
 use App\Filament\Resources\PrestasiMahasiswaResource;
 use App\Filament\Resources\PublikasiResource;
 use App\Filament\Resources\RekapMahasiswaResource;
 use App\Filament\Resources\SesiPenilaianResource;
 use App\Filament\Resources\SnapshotDataResource;
+use App\Filament\Resources\TargetCapaianSpmiResource;
 use App\Filament\Resources\TemuanAuditResource;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -44,11 +47,14 @@ class UnitPanelProvider extends PanelProvider
                 'primary' => Color::Teal,
             ])
             ->navigationGroups([
+                'PPEPP / SPMI',
                 'Data Induk',
                 'Bank Bukti',
                 'Audit Mutu Internal',
+                'Akreditasi & Simulasi',
             ])
             ->resources([
+                TargetCapaianSpmiResource::class,
                 DosenResource::class,
                 RekapMahasiswaResource::class,
                 PublikasiResource::class,
@@ -61,10 +67,12 @@ class UnitPanelProvider extends PanelProvider
                 DokumenBuktiResource::class,
                 SesiPenilaianResource::class,
                 TemuanAuditResource::class,
+                PengajuanAkreditasiResource::class,
             ])
             ->pages([
                 Dashboard::class,
                 MatriksKelengkapanBukti::class,
+                SimulasiWhatIf::class,
             ])
             ->widgets([
                 AccountWidget::class,

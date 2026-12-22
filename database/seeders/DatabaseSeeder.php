@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             KonfigurasiKonektorSeeder::class,
             LamInfokomInstrumenSeeder::class,
             MultiLamCoreSeeder::class,
+            SurveiTemplateSeeder::class,
             AdminUserSeeder::class,
         ]);
     }

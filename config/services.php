@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'siakad' => [
+        'api_key' => env('SIMUTU_SIAKAD_API_KEY'),
+    ],
+
 ];

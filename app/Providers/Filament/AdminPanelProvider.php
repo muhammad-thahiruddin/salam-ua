@@ -35,10 +35,13 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->navigationGroups([
                 'Master Data',
+                'PPEPP / SPMI',
                 'Data Induk',
                 'Bank Bukti',
                 'Mesin Instrumen',
                 'Audit Mutu Internal',
+                'Akreditasi & Simulasi',
+                'Kuesioner & Survei',
                 'Pengguna',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

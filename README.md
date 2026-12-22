@@ -17,6 +17,9 @@ Cara paling praktis: klik dua kali [`jalankan_simutu.bat`](jalankan_simutu.bat),
 - **Panel LPM / Admin:** `http://127.0.0.1:8010/admin`
 - **Panel Unit (Dekan / UPM / Kaprodi / GPM / Unit Data):** `http://127.0.0.1:8010/unit`
 - **Panel Auditor / Asesor Internal:** `http://127.0.0.1:8010/audit`
+- **Portal Kuesioner & Survei Publik (Ramah HP):** `http://127.0.0.1:8010/survei`
+- **API Status Pengisian Survei (Integrasi SIAKAD):** `GET http://127.0.0.1:8010/api/survei/status?nim=...`
+- **Portal Asesor Eksternal LAM (Tautan Berbatas Waktu):** `http://127.0.0.1:8010/asesor/{token}`
 
 Atau melalui PowerShell:
 
@@ -78,8 +81,14 @@ php artisan db:seed --class=PilotTiDemoSeeder
   - **Cetak PDF Berkop LPM + TTD/Stempel + QR Code Verifikasi** (Surat Tugas, Formulir Temuan, Berita Acara) dengan halaman verifikasi publik `/verifikasi/{token}`
 - **Portal Auditor (`/audit`)** khusus Auditor / Asesor Internal
 
-### Sprint Berikutnya
-- **Sprint 3:** M7 Kuesioner Anonim / EDOM / Tracer Study + M6 Portal Asesor + M5 Simulasi Akreditasi (AK 2 Asesor, Rekonsiliasi & What-If) + M3 PPEPP/RTM
+### Sprint 3 — Survei Anonim (M7), Portal Asesor (M6), Simulasi What-If & LKPS (M5), & PPEPP/RTM (M3) (Selesai — MVP Penuh!)
+- **M7 Kuesioner Anonim, EDOM & Tracer Study:**
+  - 7 template survei siap pakai (EDOM, Kepuasan Mahasiswa, VMTS, Kepuasan Dosen/Tendik, Tracer Study, Pengguna Lulusan, Mitra)
+  - Arsitektur **anonimitas sejati**: tabel `survei_partisipasi` terpisah total tanpa relasi ke tabel `survei_respons`, ambang anonimitas minimal 5 respons, halaman publik ramah HP (`/survei`), **Bukti Pengisian Ber-QR**, ringkasan publik (`/survei/{slug}/ringkasan-publik`), **API status untuk SIAKAD** (`/api/survei/status`), usulan PTK otomatis dari butir skor rendah, dan sinkronisasi agregat Tracer Study ke Data Induk
+- **M6 Akreditasi & Portal Asesor Eksternal (`/asesor/{token}`):**
+  - Tautan berbatas waktu + **PIN 6 digit + Pakta Kerahasiaan (NDA)**, hanya menampilkan bukti terverifikasi LPM tersusun persis mengikuti struktur **Kriteria → Butir LAM**, ringkasan LKPS/Snapshot TS terbekukan, **penampil dokumen ber-watermark dinamis** (nama asesor + waktu), kontrol izin unduh, kanal klarifikasi per butir, log akses lengkap (`log_akses_asesor`), serta **ekspor Paket Bukti ZIP berindeks**
+- **M5 Simulasi Akreditasi & LKPS:** halaman interaktif **Simulasi What-If** (*bagaimana jika* tambah Doktor/Lektor/Publikasi/Dana Riset/PkM) + **Generator LKPS Excel multi-sheet otomatis** langsung dari Data Induk
+- **M3 PPEPP / SPMI:** repositori **4 Perangkat SPMI berversi**, **Target & Monev Capaian SPMI** per prodi/tahun, dan **Rapat Tinjauan Manajemen (RTM)** dengan penarikan rekap temuan AMI & survei otomatis
 
 ## Menjalankan Pengujian
 
