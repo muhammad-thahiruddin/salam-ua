@@ -11,6 +11,8 @@ use App\Models\Prodi;
 use App\Models\SesiPenilaian;
 use App\Models\SnapshotData;
 use App\Models\VersiInstrumen;
+use App\Services\AsistenMutuService;
+use App\Services\DrafLedService;
 use App\Services\LkpsExcelService;
 use App\Services\PaketBuktiZipService;
 use App\Support\ScopeAksesUnit;
@@ -23,6 +25,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -160,6 +163,28 @@ class PengajuanAkreditasiResource extends Resource
                     ->color('info')
                     ->visible(fn (PengajuanAkreditasi $r): bool => $r->prodi_id !== null)
                     ->action(fn (PengajuanAkreditasi $record, LkpsExcelService $svc) => response()->download($svc->buatFileLkps($record->prodi, $record->tahun_ts))),
+                Action::make('draf_led_pdf')
+                    ->label('Draf LED PDF')
+                    ->icon(Heroicon::OutlinedDocumentText)
+                    ->color('primary')
+                    ->action(fn (PengajuanAkreditasi $record, DrafLedService $svc) => $svc->unduhPdf($record)),
+                Action::make('draf_led_word')
+                    ->label('LED Word')
+                    ->icon(Heroicon::OutlinedDocumentArrowDown)
+                    ->color('gray')
+                    ->action(fn (PengajuanAkreditasi $record, DrafLedService $svc) => $svc->unduhWord($record)),
+                Action::make('perkaya_led_ai')
+                    ->label('Perkaya LED')
+                    ->icon(Heroicon::OutlinedSparkles)
+                    ->color('warning')
+                    ->action(function (PengajuanAkreditasi $record, AsistenMutuService $asisten): void {
+                        $hasil = $asisten->perkayaNarasiLed($record);
+                        Notification::make()
+                            ->title('Draf LED berhasil diperbarui')
+                            ->body($hasil['ringkasan'] . ' Narasi otomatis tampil di Portal Asesor & siap diunduh PDF/Word.')
+                            ->success()
+                            ->send();
+                    }),
                 Action::make('unduh_zip')
                     ->label('Paket ZIP')
                     ->icon(Heroicon::OutlinedArchiveBoxArrowDown)

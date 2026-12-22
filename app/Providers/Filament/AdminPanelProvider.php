@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Widgets\PetaKesiapanProdiWidget;
 use App\Filament\Widgets\ProdiPerLembagaChart;
 use App\Filament\Widgets\SimutuStatsOverview;
 use Filament\Http\Middleware\Authenticate;
@@ -30,6 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('SIMUTU-UA')
             ->login()
+            ->databaseNotifications()
             ->colors([
                 'primary' => Color::Emerald,
             ])
@@ -54,6 +56,7 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
                 SimutuStatsOverview::class,
                 ProdiPerLembagaChart::class,
+                PetaKesiapanProdiWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,

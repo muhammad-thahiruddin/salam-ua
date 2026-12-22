@@ -53,14 +53,29 @@
         </div>
     @endif
 
+    @if (! empty($pengajuan->draf_led_json['ringkasan_eksekutif']))
+        <div class="card" style="border-left:4px solid #059669;">
+            <div style="font-weight:700; font-size:15px; color:#065f46; margin-bottom:6px;">Ringkasan Eksekutif Laporan Evaluasi Diri (LED)</div>
+            <div style="font-size:13.5px; color:#334155; line-height:1.6; white-space:pre-line;">{{ $pengajuan->draf_led_json['ringkasan_eksekutif'] }}</div>
+        </div>
+    @endif
+
     <input type="search" id="cariButir" class="search" placeholder="Cari kode butir, kata kunci elemen, atau judul bukti...">
 
     @foreach ($pengajuan->versiInstrumen->kriteria as $krit)
+        @php $ledKrit = $pengajuan->draf_led_json['kriteria'][$krit->kode] ?? null; @endphp
         <div class="card kriteria-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                 <h2 style="margin:0; font-size:17px; color:#065f46;">{{ $krit->kode }} — {{ $krit->nama }}</h2>
                 <span class="badge">Bobot {{ $krit->bobot_total }}</span>
             </div>
+
+            @if (! empty($ledKrit['narasi_evaluasi']))
+                <details style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 12px; margin-bottom:10px;">
+                    <summary style="cursor:pointer; font-size:13px; font-weight:700; color:#065f46;">Narasi Evaluasi Diri (LED) — {{ $krit->kode }}</summary>
+                    <div style="margin-top:8px; font-size:13px; color:#334155; line-height:1.55; white-space:pre-line;">{{ $ledKrit['narasi_evaluasi'] }}</div>
+                </details>
+            @endif
 
             @foreach ($krit->butir as $butir)
                 @php

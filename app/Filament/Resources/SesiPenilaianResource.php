@@ -12,6 +12,7 @@ use App\Models\Prodi;
 use App\Models\SesiPenilaian;
 use App\Models\SnapshotData;
 use App\Models\VersiInstrumen;
+use App\Services\AsistenMutuService;
 use App\Services\DokumenPdfService;
 use App\Services\MesinPenilaianService;
 use App\Support\ScopeAksesUnit;
@@ -217,6 +218,37 @@ class SesiPenilaianResource extends Resource
                             ->body("Terisi {$hasil['butir_terisi']}/{$hasil['butir_aktif']} butir. Gagal syarat perlu: " . count($hasil['gagal_syarat_perlu']) . ', gagal kriteria kunci: ' . count($hasil['gagal_kriteria_kunci']) . '.')
                             ->color(str_contains($hasil['prediksi_peringkat'], 'Unggul') ? 'success' : 'warning')
                             ->send();
+                    }),
+                Action::make('asisten_mutu')
+                    ->label('Asisten Mutu')
+                    ->icon(Heroicon::OutlinedSparkles)
+                    ->color('primary')
+                    ->modalHeading('Analisis Kesenjangan & Saran RTL (Asisten Mutu)')
+                    ->modalSubmitActionLabel('Simpan Ringkasan ke Catatan Sesi')
+                    ->form(function (SesiPenilaian $record, AsistenMutuService $asisten): array {
+                        $analisis = $asisten->analisisKesenjanganSesi($record);
+                        $rtl = $asisten->ringkasTemuanDanSaranRtl($record);
+                        $modeLabel = $analisis['mode'] === 'gemini_ai' ? 'Gemini AI' : 'Analisis Heuristik Lokal (Offline-Ready)';
+
+                        return [
+                            Placeholder::make('mode_info')
+                                ->label('Mode Analisis')
+                                ->content($modeLabel),
+                            Textarea::make('ringkasan_analisis')
+                                ->label('Analisis Kesenjangan & Prioritas Perbaikan')
+                                ->default($analisis['ringkasan_teks'])
+                                ->rows(8)
+                                ->required(),
+                            Textarea::make('ringkasan_rtl')
+                                ->label('Ringkasan Temuan & Usulan RTL/PTK')
+                                ->default($rtl)
+                                ->rows(6),
+                        ];
+                    })
+                    ->action(function (SesiPenilaian $record, array $data): void {
+                        $gabungan = trim(($data['ringkasan_analisis'] ?? '') . "\n\n" . ($data['ringkasan_rtl'] ?? ''));
+                        $record->update(['catatan_umum' => $gabungan]);
+                        Notification::make()->title('Ringkasan Asisten Mutu disimpan ke Catatan Sesi')->success()->send();
                     }),
                 Action::make('pdf_ba')
                     ->label('BA PDF')

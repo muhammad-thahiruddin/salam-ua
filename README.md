@@ -90,6 +90,31 @@ php artisan db:seed --class=PilotTiDemoSeeder
 - **M5 Simulasi Akreditasi & LKPS:** halaman interaktif **Simulasi What-If** (*bagaimana jika* tambah Doktor/Lektor/Publikasi/Dana Riset/PkM) + **Generator LKPS Excel multi-sheet otomatis** langsung dari Data Induk
 - **M3 PPEPP / SPMI:** repositori **4 Perangkat SPMI berversi**, **Target & Monev Capaian SPMI** per prodi/tahun, dan **Rapat Tinjauan Manajemen (RTM)** dengan penarikan rekap temuan AMI & survei otomatis
 
+### Sprint 4 — Penguatan Multi-LAM Penuh, Simulasi AK 2 Asesor, LED, Asisten Mutu AI, Heatmap & Notifikasi (Selesai)
+- **4 Instrumen Resmi Lengkap (Total 240 Butir Siap Pakai):**
+  - **LAM INFOKOM IAPS 2.1**: 82 butir (bobot 400, syarat kunci C1/C2/C3)
+  - **LAMDIK IAPSK 3.0 (Buku 4 S1)**: 65 elemen lintas 9 kriteria (bobot 400, 6 Syarat Perlu: `E.15, E.19, E.35, E.49, E.56, E.64`)
+  - **LAMEMBA IAU (DL-9 / 611)**: 58 indikator lintas 7 kriteria (skoring biner melampaui 70%/90%, 8 Syarat Perlu)
+  - **LAMSAMA IAPS 3.1**: 35 indikator lintas 6 kriteria A–F (rubrik kualitatif 4 tingkat, 10 Syarat Perlu)
+- **Simulasi AK 2 Asesor & Rekonsiliasi:** input skor independen Asesor 1 & Asesor 2 pada lembar kerja butir, deteksi selisih otomatis (badge merah bila deviasi `≥ 1.00`), filter khusus deviasi tinggi, serta tombol **Rekonsiliasi** per butir & **Rekonsiliasi Massal (Rerata)**
+- **Generator Draf LED Otomatis per LAM:** menyusun draf narasi LED terstruktur per kriteria dari Data Induk (Snapshot TS), hasil simulasi/AMI, dan daftar bukti terverifikasi LPM; dapat diunduh sebagai **PDF berkop LPM** atau **Word (`.doc`)** dan otomatis ditampilkan pada **Portal Asesor Eksternal**
+- **Asisten Mutu AI (Gemini API Opsional + Heuristik Lokal):** tombol **Asisten Mutu** pada Sesi AMI/Simulasi untuk analisis kesenjangan, deteksi syarat perlu gagal, saran RTL/PTK, serta tombol **Perkaya LED** pada Pengajuan Akreditasi (otomatis memakai Gemini API bila `GEMINI_API_KEY` diisi di `.env`, atau berjalan mulus offline dengan mesin heuristik lokal)
+- **Dashboard Pimpinan Real-Time:** widget **Heatmap Kesiapan 23 Program Studi** menampilkan UPPS, LAM, status & masa berlaku SK, `%` kelengkapan bukti terhadap 16 Standar SPMI, nilai/prediksi AMI terakhir, dan jumlah PTK belum selesai (akses dashboard juga dibuka untuk peran `pimpinan_univ`)
+- **Notifikasi In-App & WhatsApp Gateway:** kotak notifikasi In-App pada panel `/admin`, `/unit`, dan `/audit`, tombol **Ingatkan** pada Register PTK dan **Kirim Peringatan** pada Status Akreditasi, plus menu **Log Notifikasi & WA** (otomatis mode simulasi aman di lokal jika `WA_GATEWAY_URL`/`WA_GATEWAY_TOKEN` belum diatur)
+
+## Konfigurasi Integrasi Opsional (`.env`)
+
+Seluruh fitur tetap berjalan normal secara lokal tanpa konfigurasi tambahan. Untuk mengaktifkan integrasi eksternal di server produksi:
+
+```env
+SIMUTU_SIAKAD_API_KEY=rahasia-api-siakad
+GEMINI_API_KEY=api-key-google-ai-studio
+GEMINI_MODEL=gemini-2.5-flash
+WA_GATEWAY_URL=https://api.fonnte.com/send
+WA_GATEWAY_TOKEN=token-wa-gateway
+WA_GATEWAY_SENDER=
+```
+
 ## Menjalankan Pengujian
 
 ```powershell

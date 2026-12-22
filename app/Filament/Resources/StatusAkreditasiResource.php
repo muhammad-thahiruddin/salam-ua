@@ -6,11 +6,14 @@ use App\Enums\JenisAkreditasi;
 use App\Enums\PeringkatAkreditasi;
 use App\Filament\Resources\StatusAkreditasiResource\Pages;
 use App\Models\StatusAkreditasi;
+use App\Services\NotifikasiMutuService;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -161,6 +164,18 @@ class StatusAkreditasiResource extends Resource
                     ->options(PeringkatAkreditasi::class),
             ])
             ->recordActions([
+                Action::make('kirim_peringatan_sk')
+                    ->label('Kirim Peringatan')
+                    ->icon(Heroicon::OutlinedBellAlert)
+                    ->color('warning')
+                    ->action(function (StatusAkreditasi $record, NotifikasiMutuService $notif): void {
+                        $jumlah = $notif->kirimPeringatanSk($record);
+                        Notification::make()
+                            ->title("Peringatan SK dikirim ke {$jumlah} pengelola")
+                            ->body('Tersimpan di Notifikasi In-App & Log WhatsApp Gateway.')
+                            ->success()
+                            ->send();
+                    }),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

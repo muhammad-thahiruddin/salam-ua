@@ -113,4 +113,14 @@ class Prodi extends Model
     {
         return $this->hasMany(DokumenBukti::class, 'prodi_id');
     }
+
+    public function sesiPenilaian(): HasMany
+    {
+        return $this->hasMany(SesiPenilaian::class, 'prodi_id');
+    }
+
+    public function sesiTerakhir(): HasOne
+    {
+        return $this->hasOne(SesiPenilaian::class, 'prodi_id')->latestOfMany('id');
+    }
 }

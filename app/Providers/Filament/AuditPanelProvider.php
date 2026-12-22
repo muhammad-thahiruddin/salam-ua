@@ -31,6 +31,7 @@ class AuditPanelProvider extends PanelProvider
             ->path('audit')
             ->brandName('SIMUTU-UA · Portal Auditor')
             ->login()
+            ->databaseNotifications()
             ->colors([
                 'primary' => Color::Indigo,
             ])

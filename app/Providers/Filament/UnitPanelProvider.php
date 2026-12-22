@@ -43,6 +43,7 @@ class UnitPanelProvider extends PanelProvider
             ->path('unit')
             ->brandName('SIMUTU-UA · Portal Unit')
             ->login()
+            ->databaseNotifications()
             ->colors([
                 'primary' => Color::Teal,
             ])

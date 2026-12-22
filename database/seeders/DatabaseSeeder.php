@@ -19,7 +19,9 @@ class DatabaseSeeder extends Seeder
             StandarSpmiSeeder::class,
             KonfigurasiKonektorSeeder::class,
             LamInfokomInstrumenSeeder::class,
-            MultiLamCoreSeeder::class,
+            LamdikInstrumenSeeder::class,
+            LamembaInstrumenSeeder::class,
+            LamsamaInstrumenSeeder::class,
             SurveiTemplateSeeder::class,
             AdminUserSeeder::class,
         ]);

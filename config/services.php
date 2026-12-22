@@ -39,4 +39,15 @@ return [
         'api_key' => env('SIMUTU_SIAKAD_API_KEY'),
     ],
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+    ],
+
+    'whatsapp' => [
+        'url' => env('WA_GATEWAY_URL'),
+        'token' => env('WA_GATEWAY_TOKEN'),
+        'sender' => env('WA_GATEWAY_SENDER'),
+    ],
+
 ];

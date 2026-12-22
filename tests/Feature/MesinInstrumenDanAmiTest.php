@@ -143,11 +143,24 @@ class MesinInstrumenDanAmiTest extends TestCase
             'versi_instrumen_id' => $lamemba->id,
         ]);
 
+        // 100% melampaui (>= 90%) + 8 syarat perlu lulus -> Unggul (Berlaku 5 Tahun)
         $sesi->skorButir()->update(['skor_auditor' => 3.0]);
-        $hasil = app(MesinPenilaianService::class)->hitungDanSimpan($sesi);
+        $hasil5Th = app(MesinPenilaianService::class)->hitungDanSimpan($sesi);
 
-        $this->assertEquals(100.0, $hasil['persen_melampaui']);
-        $this->assertSame('Unggul (2 Tahun)', $hasil['prediksi_peringkat']);
+        $this->assertEquals(100.0, $hasil5Th['persen_melampaui']);
+        $this->assertSame('Unggul (Berlaku 5 Tahun)', $hasil5Th['prediksi_peringkat']);
+
+        // Turunkan 12 butir non-syarat-perlu menjadi 2.0 -> 46/58 = 79.31% (>= 70%, < 90%) -> Unggul (Berlaku 2 Tahun)
+        $nonSyaratIds = $sesi->skorButir()
+            ->whereHas('butir', fn ($q) => $q->where('is_syarat_perlu', false))
+            ->limit(12)
+            ->pluck('id');
+        $sesi->skorButir()->whereIn('id', $nonSyaratIds)->update(['skor_auditor' => 2.0]);
+
+        $hasil2Th = app(MesinPenilaianService::class)->hitungDanSimpan($sesi->fresh());
+        $this->assertGreaterThanOrEqual(70.0, $hasil2Th['persen_melampaui']);
+        $this->assertLessThan(90.0, $hasil2Th['persen_melampaui']);
+        $this->assertSame('Unggul (Berlaku 2 Tahun)', $hasil2Th['prediksi_peringkat']);
     }
 
     public function test_konflik_kepentingan_homebase_dan_bentrok_jadwal_auditor(): void

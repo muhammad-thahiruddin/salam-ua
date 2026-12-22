@@ -7,6 +7,7 @@ use App\Enums\StatusTemuan;
 use App\Filament\Resources\TemuanAuditResource\Pages;
 use App\Models\DokumenBukti;
 use App\Models\TemuanAudit;
+use App\Services\NotifikasiMutuService;
 use App\Support\ScopeAksesUnit;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -175,6 +176,19 @@ class TemuanAuditResource extends Resource
                     ->action(function (TemuanAudit $record, array $data): void {
                         $record->verifikasiSelesai(auth()->user(), $data['catatan'] ?? null);
                         Notification::make()->title('PTK dinyatakan Selesai')->success()->send();
+                    }),
+                Action::make('kirim_pengingat')
+                    ->label('Ingatkan')
+                    ->icon(Heroicon::OutlinedBellAlert)
+                    ->color('warning')
+                    ->visible(fn (TemuanAudit $r): bool => ! $isUnit && $r->status !== StatusTemuan::Selesai)
+                    ->action(function (TemuanAudit $record, NotifikasiMutuService $notif): void {
+                        $jumlah = $notif->kirimPengingatTemuan($record);
+                        Notification::make()
+                            ->title("Pengingat PTK dikirim ke {$jumlah} akun terkait")
+                            ->body('Notifikasi tersimpan ke kotak masuk In-App & dicatat pada Log Notifikasi / WA.')
+                            ->success()
+                            ->send();
                     }),
                 EditAction::make(),
                 DeleteAction::make()->visible(fn (): bool => Filament::getCurrentPanel()?->getId() === 'admin'),
