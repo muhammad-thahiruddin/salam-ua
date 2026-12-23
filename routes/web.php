@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DokumenBuktiController;
 use App\Http\Controllers\PortalAsesorController;
 use App\Http\Controllers\SurveiPublikController;
 use App\Models\VerifikasiDokumen;
@@ -8,6 +9,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/login', fn () => redirect('/'))->name('login');
+
+// Pratinjau & Unduh Berkas Privat Bank Bukti (Terautentikasi sesuai RBAC & Unit/Prodi)
+Route::get('/dokumen-bukti/{bukti}/berkas', [DokumenBuktiController::class, 'berkas'])
+    ->middleware('auth')
+    ->name('dokumen-bukti.berkas');
 
 // Verifikasi Dokumen Resmi Ber-QR
 Route::get('/verifikasi/{token}', function (string $token) {

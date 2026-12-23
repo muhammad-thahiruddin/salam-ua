@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Audit\Widgets\AuditorSesiAktifWidget;
+use App\Filament\Audit\Widgets\AuditorTugasStatsWidget;
+use App\Filament\Pages\Auth\EditProfilPengguna;
 use App\Filament\Resources\DokumenBuktiResource;
 use App\Filament\Resources\SesiPenilaianResource;
 use App\Filament\Resources\SnapshotDataResource;
@@ -31,6 +34,7 @@ class AuditPanelProvider extends PanelProvider
             ->path('audit')
             ->brandName('SALAM-UA · Portal Auditor')
             ->login()
+            ->profile(EditProfilPengguna::class, isSimple: false)
             ->databaseNotifications()
             ->colors([
                 'primary' => Color::Indigo,
@@ -51,6 +55,8 @@ class AuditPanelProvider extends PanelProvider
             ])
             ->widgets([
                 AccountWidget::class,
+                AuditorTugasStatsWidget::class,
+                AuditorSesiAktifWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,

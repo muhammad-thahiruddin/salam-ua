@@ -282,6 +282,13 @@ class DokumenBuktiResource extends Resource
                     ->preload(),
             ])
             ->recordActions([
+                Action::make('lihat_berkas')
+                    ->label('Lihat Berkas')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('gray')
+                    ->visible(fn (DokumenBukti $record): bool => $record->versiAktif !== null && (filled($record->versiAktif->path_file) || filled($record->versiAktif->url_eksternal)))
+                    ->url(fn (DokumenBukti $record): string => route('dokumen-bukti.berkas', ['bukti' => $record->id]))
+                    ->openUrlInNewTab(),
                 Action::make('ajukan')
                     ->label('Ajukan')
                     ->icon(Heroicon::OutlinedPaperAirplane)

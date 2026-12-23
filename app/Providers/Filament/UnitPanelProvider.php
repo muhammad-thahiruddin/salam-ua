@@ -2,9 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfilPengguna;
 use App\Filament\Pages\BuktiPerButirLam;
 use App\Filament\Pages\MatriksKelengkapanBukti;
 use App\Filament\Pages\SimulasiWhatIf;
+use App\Filament\Unit\Widgets\UnitKesiapanProdiTableWidget;
+use App\Filament\Unit\Widgets\UnitKesiapanStatsWidget;
 use App\Filament\Resources\DokumenBuktiResource;
 use App\Filament\Resources\DosenResource;
 use App\Filament\Resources\ImporBatchResource;
@@ -44,6 +47,7 @@ class UnitPanelProvider extends PanelProvider
             ->path('unit')
             ->brandName('SALAM-UA · Portal Unit')
             ->login()
+            ->profile(EditProfilPengguna::class, isSimple: false)
             ->databaseNotifications()
             ->colors([
                 'primary' => Color::Teal,
@@ -79,6 +83,8 @@ class UnitPanelProvider extends PanelProvider
             ])
             ->widgets([
                 AccountWidget::class,
+                UnitKesiapanStatsWidget::class,
+                UnitKesiapanProdiTableWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,

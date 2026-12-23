@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfilPengguna;
 use App\Filament\Widgets\PetaKesiapanProdiWidget;
 use App\Filament\Widgets\ProdiPerLembagaChart;
 use App\Filament\Widgets\SalamStatsOverview;
@@ -31,6 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('SALAM-UA')
             ->login()
+            ->profile(EditProfilPengguna::class, isSimple: false)
             ->databaseNotifications()
             ->colors([
                 'primary' => Color::Emerald,

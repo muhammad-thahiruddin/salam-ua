@@ -31,6 +31,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class SkorButirRelationManager extends RelationManager
 {
@@ -198,6 +199,28 @@ class SkorButirRelationManager extends RelationManager
                     ]);
 
                     return (int) $dokumen->id;
+                })
+                ->columnSpanFull(),
+            Placeholder::make('pratinjau_bukti_tertaut')
+                ->label('Pratinjau Cepat Bukti Tertaut (Klik untuk Membuka di Tab Baru)')
+                ->content(function (?SkorButir $record): HtmlString {
+                    if (! $record) {
+                        return new HtmlString('<span>—</span>');
+                    }
+
+                    $record->loadMissing(['dokumenBukti.versiAktif']);
+                    if ($record->dokumenBukti->isEmpty()) {
+                        return new HtmlString('<span style="opacity:0.7;font-size:0.82rem;">Belum ada dokumen bukti yang ditautkan pada butir ini.</span>');
+                    }
+
+                    $chips = $record->dokumenBukti->map(function (DokumenBukti $doc): string {
+                        $url = e(route('dokumen-bukti.berkas', ['bukti' => $doc->id]));
+                        $label = e("{$doc->kode_bukti} — " . str($doc->judul)->limit(45)->toString());
+
+                        return '<a href="' . $url . '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.28rem 0.65rem;margin:0.2rem 0.3rem 0.2rem 0;border-radius:0.45rem;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.35);color:#10b981;font-size:0.78rem;font-weight:600;text-decoration:none;">' . $label . ' ↗</a>';
+                    })->implode('');
+
+                    return new HtmlString('<div>' . $chips . '</div>');
                 })
                 ->columnSpanFull(),
             Textarea::make('catatan_prodi')->label('Penjelasan / Evaluasi Diri Prodi')->rows(2)->columnSpanFull(),

@@ -84,6 +84,13 @@ class VersiRelationManager extends RelationManager
                     }),
             ])
             ->recordActions([
+                Action::make('lihat_versi')
+                    ->label('Lihat Berkas')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('primary')
+                    ->visible(fn (VersiBukti $record): bool => filled($record->path_file) || filled($record->url_eksternal))
+                    ->url(fn (VersiBukti $record): string => route('dokumen-bukti.berkas', ['bukti' => $record->dokumen_bukti_id, 'versi' => $record->id]))
+                    ->openUrlInNewTab(),
                 Action::make('cek_tautan')
                     ->label('Cek Tautan')
                     ->icon(Heroicon::OutlinedLink)

@@ -35,6 +35,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 class BuktiPerButirLam extends Page implements HasTable
@@ -123,7 +124,7 @@ class BuktiPerButirLam extends Page implements HasTable
         }
 
         return $this->buktiProdiCache = DokumenBukti::berlakuUntukProdi($prodi)
-            ->with(['standarSpmi:id', 'tagButir'])
+            ->with(['versiAktif', 'standarSpmi:id', 'tagButir'])
             ->orderByDesc('id')
             ->get();
     }
@@ -376,6 +377,46 @@ class BuktiPerButirLam extends Page implements HasTable
                     }),
             ])
             ->recordActions([
+                Action::make('lihatBukti')
+                    ->label('Lihat')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('gray')
+                    ->visible(fn (ButirInstrumen $record): bool => $this->getBuktiUntukButir($record)->isNotEmpty())
+                    ->modalHeading(fn (ButirInstrumen $record): string => "Daftar Bukti Terhubung — Butir {$record->kode}")
+                    ->modalDescription(fn (ButirInstrumen $record): string => $record->elemen)
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup')
+                    ->form(function (ButirInstrumen $record): array {
+                        $daftar = $this->getBuktiUntukButir($record);
+                        $html = '<div style="display:flex;flex-direction:column;gap:0.65rem;">';
+                        foreach ($daftar as $doc) {
+                            $url = e(route('dokumen-bukti.berkas', ['bukti' => $doc->id]));
+                            $kode = e($doc->kode_bukti);
+                            $judul = e($doc->judul);
+                            $cakupan = e($doc->cakupan->getLabel());
+                            $status = e($doc->status_validasi->getLabel());
+                            $adaFile = $doc->versiAktif && (filled($doc->versiAktif->path_file) || filled($doc->versiAktif->url_eksternal));
+                            $tombol = $adaFile
+                                ? '<a href="' . $url . '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;padding:0.35rem 0.7rem;border-radius:0.45rem;background:#059669;color:#fff;font-size:0.78rem;font-weight:600;text-decoration:none;white-space:nowrap;">Buka Berkas ↗</a>'
+                                : '<span style="font-size:0.75rem;opacity:0.65;">Belum ada berkas</span>';
+
+                            $html .= '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.65rem 0.8rem;border:1px solid rgba(148,163,184,0.3);border-radius:0.55rem;">'
+                                . '<div>'
+                                . '<div style="font-weight:700;font-size:0.86rem;">' . $kode . ' — ' . $judul . '</div>'
+                                . '<div style="font-size:0.76rem;opacity:0.78;margin-top:0.15rem;">Cakupan: ' . $cakupan . ' · Status: ' . $status . '</div>'
+                                . '</div>'
+                                . $tombol
+                                . '</div>';
+                        }
+                        $html .= '</div>';
+
+                        return [
+                            Placeholder::make('daftar_berkas_html')
+                                ->hiddenLabel()
+                                ->content(new HtmlString($html)),
+                        ];
+                    }),
+
                 Action::make('unggahBukti')
                     ->label('Unggah')
                     ->icon(Heroicon::OutlinedArrowUpTray)
