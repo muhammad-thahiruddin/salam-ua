@@ -6,6 +6,7 @@ use App\Enums\StatusValidasiBukti;
 use App\Enums\TipePenyimpananBukti;
 use App\Models\DokumenBukti;
 use App\Models\PengajuanAkreditasi;
+use App\Support\PemetaBuktiButir;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use ZipArchive;
@@ -23,7 +24,12 @@ class PaketBuktiZipService
             'lembagaAkreditasi',
             'versiInstrumen.kriteria.butir.standarSpmi',
             'snapshotData',
+            'sesiPenilaian.skorButir.dokumenBukti:id',
         ]);
+
+        $skorByButir = $pengajuan->sesiPenilaian
+            ? $pengajuan->sesiPenilaian->skorButir->keyBy('butir_instrumen_id')
+            : collect();
 
         $dir = storage_path('app/private/paket-akreditasi');
         if (! is_dir($dir)) {
@@ -54,14 +60,15 @@ class PaketBuktiZipService
         foreach ($pengajuan->versiInstrumen->kriteria as $kriteria) {
             $folderKrit = Str::slug("{$kriteria->kode}_{$kriteria->nama}", '_');
             foreach ($kriteria->butir as $butir) {
-                $stdIds = $butir->standarSpmi->pluck('id')->all();
+                $sb = $skorByButir->get($butir->id);
+                $extraIds = $sb ? $sb->dokumenBukti->pluck('id')->map(fn ($id): int => (int) $id)->all() : [];
 
-                $cocok = $buktiTerverifikasi->filter(function (DokumenBukti $b) use ($butir, $pengajuan, $stdIds): bool {
-                    $viaTag = $b->tagButir->contains(fn ($t) => (int) $t->lembaga_akreditasi_id === (int) $pengajuan->lembaga_akreditasi_id && strcasecmp($t->kode_butir, $butir->kode) === 0);
-                    $viaSpmi = $stdIds !== [] && $b->standarSpmi->whereIn('id', $stdIds)->isNotEmpty();
-
-                    return $viaTag || $viaSpmi;
-                });
+                $cocok = PemetaBuktiButir::saringUntukButir(
+                    $buktiTerverifikasi,
+                    $butir,
+                    (int) $pengajuan->lembaga_akreditasi_id,
+                    $extraIds,
+                );
 
                 foreach ($cocok as $b) {
                     $v = $b->versiAktif;

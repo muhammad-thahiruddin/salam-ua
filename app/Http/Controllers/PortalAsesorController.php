@@ -8,6 +8,7 @@ use App\Models\AksesAsesor;
 use App\Models\DokumenBukti;
 use App\Models\KlarifikasiAsesor;
 use App\Models\LogAksesAsesor;
+use App\Support\PemetaBuktiButir;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -31,7 +32,7 @@ class PortalAsesorController extends Controller
             'lembagaAkreditasi',
             'versiInstrumen.kriteria.butir.standarSpmi',
             'snapshotData',
-            'sesiPenilaian.skorButir',
+            'sesiPenilaian.skorButir.dokumenBukti:id',
             'klarifikasi' => fn ($q) => $q->with('butir')->latest(),
         ])->firstOrFail();
 
@@ -45,23 +46,25 @@ class PortalAsesorController extends Controller
                 ->with(['versiAktif', 'standarSpmi', 'tagButir'])
                 ->get();
 
-        // Petakan bukti per butir LAM (lewat tag langsung kode butir LAM ATAU crosswalk standar SPMI)
-        $buktiPerButir = [];
-        foreach ($pengajuan->versiInstrumen->kriteria as $krit) {
-            foreach ($krit->butir as $butir) {
-                $stdIds = $butir->standarSpmi->pluck('id')->all();
-                $buktiPerButir[$butir->id] = $semuaBukti->filter(function (DokumenBukti $b) use ($butir, $pengajuan, $stdIds): bool {
-                    $viaTag = $b->tagButir->contains(fn ($t) => (int) $t->lembaga_akreditasi_id === (int) $pengajuan->lembaga_akreditasi_id && strcasecmp($t->kode_butir, $butir->kode) === 0);
-                    $viaSpmi = $stdIds !== [] && $b->standarSpmi->whereIn('id', $stdIds)->isNotEmpty();
-
-                    return $viaTag || $viaSpmi;
-                })->values();
-            }
-        }
-
         $skorPerButir = $pengajuan->sesiPenilaian
             ? $pengajuan->sesiPenilaian->skorButir->keyBy('butir_instrumen_id')
             : collect();
+
+        // Petakan bukti per butir LAM (tag langsung kode butir LAM, tautan lembar kerja AMI, ATAU crosswalk SPMI)
+        $buktiPerButir = [];
+        foreach ($pengajuan->versiInstrumen->kriteria as $krit) {
+            foreach ($krit->butir as $butir) {
+                $sb = $skorPerButir->get($butir->id);
+                $extraIds = $sb ? $sb->dokumenBukti->pluck('id')->map(fn ($id): int => (int) $id)->all() : [];
+
+                $buktiPerButir[$butir->id] = PemetaBuktiButir::saringUntukButir(
+                    $semuaBukti,
+                    $butir,
+                    (int) $pengajuan->lembaga_akreditasi_id,
+                    $extraIds,
+                );
+            }
+        }
 
         return view('asesor.portal', compact('akses', 'pengajuan', 'buktiPerButir', 'skorPerButir'));
     }

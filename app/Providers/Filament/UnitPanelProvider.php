@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\BuktiPerButirLam;
 use App\Filament\Pages\MatriksKelengkapanBukti;
 use App\Filament\Pages\SimulasiWhatIf;
 use App\Filament\Resources\DokumenBuktiResource;
@@ -73,6 +74,7 @@ class UnitPanelProvider extends PanelProvider
             ->pages([
                 Dashboard::class,
                 MatriksKelengkapanBukti::class,
+                BuktiPerButirLam::class,
                 SimulasiWhatIf::class,
             ])
             ->widgets([

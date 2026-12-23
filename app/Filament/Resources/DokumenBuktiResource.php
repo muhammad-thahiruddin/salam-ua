@@ -9,6 +9,7 @@ use App\Enums\StatusValidasiBukti;
 use App\Enums\TipePenyimpananBukti;
 use App\Filament\Resources\DokumenBuktiResource\Pages;
 use App\Filament\Resources\DokumenBuktiResource\RelationManagers\VersiRelationManager;
+use App\Models\ButirInstrumen;
 use App\Models\DokumenBukti;
 use App\Models\LembagaAkreditasi;
 use App\Models\Prodi;
@@ -143,12 +144,33 @@ class DokumenBuktiResource extends Resource
                                 ->label('Lembaga Akreditasi')
                                 ->options(fn () => LembagaAkreditasi::orderBy('singkatan')->pluck('singkatan', 'id'))
                                 ->searchable()
+                                ->live()
                                 ->required(),
-                            TextInput::make('kode_butir')
+                            Select::make('kode_butir')
                                 ->label('Kode Butir / Elemen')
-                                ->placeholder('Contoh: 2.1.B atau E.49')
-                                ->required()
-                                ->maxLength(50),
+                                ->options(function (Get $get): array {
+                                    $lamId = $get('lembaga_akreditasi_id');
+                                    if (! $lamId) {
+                                        return [];
+                                    }
+
+                                    return ButirInstrumen::query()
+                                        ->whereHas('kriteria.versiInstrumen', fn (Builder $query) => $query
+                                            ->where('lembaga_akreditasi_id', $lamId)
+                                            ->where('aktif', true))
+                                        ->with('kriteria')
+                                        ->orderBy('kriteria_instrumen_id')
+                                        ->orderBy('urutan')
+                                        ->get()
+                                        ->unique('kode')
+                                        ->mapWithKeys(fn (ButirInstrumen $butir): array => [
+                                            $butir->kode => "{$butir->kode} — " . str($butir->elemen)->limit(65)->toString(),
+                                        ])
+                                        ->all();
+                                })
+                                ->searchable()
+                                ->placeholder('Pilih lembaga dulu, lalu cari kode butir (mis. 1.2.A)')
+                                ->required(),
                             TextInput::make('keterangan')
                                 ->label('Catatan Singkat')
                                 ->maxLength(255),

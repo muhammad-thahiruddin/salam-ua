@@ -2,13 +2,18 @@
 
 namespace App\Filament\Resources\SesiPenilaianResource\RelationManagers;
 
+use App\Enums\CakupanBukti;
+use App\Enums\KategoriBukti;
+use App\Enums\TipePenyimpananBukti;
 use App\Models\DokumenBukti;
 use App\Models\KriteriaInstrumen;
 use App\Models\SkorButir;
 use App\Services\MesinPenilaianService;
+use App\Support\PemetaBuktiButir;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -108,7 +113,7 @@ class SkorButirRelationManager extends RelationManager
                 ->required(fn (Get $get): bool => (bool) $get('is_na'))
                 ->columnSpanFull(),
             Select::make('dokumenBukti')
-                ->label('Tautkan Bukti Sahih dari Bank Bukti')
+                ->label('Tautkan Bukti Sahih dari Bank Bukti (atau klik + untuk unggah bukti baru)')
                 ->multiple()
                 ->relationship(
                     name: 'dokumenBukti',
@@ -117,9 +122,83 @@ class SkorButirRelationManager extends RelationManager
                         ? DokumenBukti::berlakuUntukProdi($this->ownerRecord->prodi)
                         : $query
                 )
-                ->getOptionLabelFromRecordUsing(fn (DokumenBukti $b): string => "{$b->kode_bukti} — {$b->judul} ({$b->status_validasi->getLabel()})")
+                ->getOptionLabelFromRecordUsing(fn (DokumenBukti $record): string => "{$record->kode_bukti} — {$record->judul} ({$record->status_validasi->getLabel()})")
                 ->searchable()
                 ->preload()
+                ->createOptionAction(fn (Action $action) => $action
+                    ->modalHeading('Unggah Bukti Baru ke Bank Bukti')
+                    ->modalSubmitActionLabel('Simpan & Tautkan'))
+                ->createOptionForm([
+                    TextInput::make('judul')
+                        ->label('Judul Dokumen Bukti')
+                        ->required()
+                        ->maxLength(255),
+                    Select::make('kategori')
+                        ->label('Kategori Dokumen')
+                        ->options(KategoriBukti::class)
+                        ->default(KategoriBukti::LaporanMonev)
+                        ->required()
+                        ->native(false),
+                    TextInput::make('tahun')
+                        ->label('Tahun / TS')
+                        ->numeric()
+                        ->default((int) now()->year)
+                        ->required(),
+                    Select::make('tipe_penyimpanan')
+                        ->label('Mode Penyimpanan')
+                        ->options(TipePenyimpananBukti::class)
+                        ->default(TipePenyimpananBukti::Upload)
+                        ->live()
+                        ->required()
+                        ->native(false),
+                    FileUpload::make('path_file')
+                        ->label('Unggah Berkas (PDF / DOCX / XLSX / JPG / PNG, maks. 20 MB)')
+                        ->disk('local')
+                        ->directory('bank-bukti')
+                        ->visibility('private')
+                        ->acceptedFileTypes([
+                            'application/pdf',
+                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                            'image/jpeg',
+                            'image/png',
+                        ])
+                        ->maxSize(20480)
+                        ->visible(fn (Get $get): bool => ($get('tipe_penyimpanan') instanceof TipePenyimpananBukti ? $get('tipe_penyimpanan')->value : $get('tipe_penyimpanan')) === TipePenyimpananBukti::Upload->value)
+                        ->required(fn (Get $get): bool => ($get('tipe_penyimpanan') instanceof TipePenyimpananBukti ? $get('tipe_penyimpanan')->value : $get('tipe_penyimpanan')) === TipePenyimpananBukti::Upload->value),
+                    TextInput::make('url_eksternal')
+                        ->label('Tautan Google Drive / Repositori')
+                        ->url()
+                        ->placeholder('https://drive.google.com/file/d/...')
+                        ->visible(fn (Get $get): bool => ($get('tipe_penyimpanan') instanceof TipePenyimpananBukti ? $get('tipe_penyimpanan')->value : $get('tipe_penyimpanan')) === TipePenyimpananBukti::GoogleDrive->value)
+                        ->required(fn (Get $get): bool => ($get('tipe_penyimpanan') instanceof TipePenyimpananBukti ? $get('tipe_penyimpanan')->value : $get('tipe_penyimpanan')) === TipePenyimpananBukti::GoogleDrive->value),
+                    Toggle::make('ajukan_sekarang')
+                        ->label('Langsung ajukan ke UPM untuk validasi')
+                        ->default(true),
+                ])
+                ->createOptionUsing(function (array $data, ?SkorButir $record): int {
+                    $prodi = $this->ownerRecord->prodi;
+                    $butir = $record?->butir;
+
+                    if ($prodi && $butir) {
+                        $data['cakupan'] = CakupanBukti::Prodi->value;
+                        $dokumen = PemetaBuktiButir::unggahDanTautkanUntukButir($prodi, $butir, $data);
+
+                        return (int) $dokumen->id;
+                    }
+
+                    $dokumen = DokumenBukti::create([
+                        'judul' => $data['judul'],
+                        'kategori' => $data['kategori'],
+                        'cakupan' => $prodi ? CakupanBukti::Prodi : CakupanBukti::Universitas,
+                        'unit_id' => $prodi?->unit_id,
+                        'prodi_id' => $prodi?->id,
+                        'tahun' => (int) ($data['tahun'] ?? now()->year),
+                        'diunggah_oleh' => auth()->id(),
+                    ]);
+
+                    return (int) $dokumen->id;
+                })
                 ->columnSpanFull(),
             Textarea::make('catatan_prodi')->label('Penjelasan / Evaluasi Diri Prodi')->rows(2)->columnSpanFull(),
             Textarea::make('daftar_tilik')->label('Daftar Tilik Visitasi (Auditor)')->rows(2)->disabled($isUnitPanel)->columnSpanFull(),

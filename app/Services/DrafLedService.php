@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\StatusValidasiBukti;
 use App\Models\DokumenBukti;
 use App\Models\PengajuanAkreditasi;
+use App\Support\PemetaBuktiButir;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Response;
 
@@ -23,7 +24,7 @@ class DrafLedService
             'lembagaAkreditasi',
             'versiInstrumen.kriteria.butir.standarSpmi',
             'snapshotData',
-            'sesiPenilaian.skorButir',
+            'sesiPenilaian.skorButir.dokumenBukti:id',
         ]);
 
         $metrik = $pengajuan->snapshotData?->metrik_json ?? [];
@@ -54,20 +55,18 @@ class DrafLedService
             $catatanProdiList = [];
 
             foreach ($krit->butir as $butir) {
-                $stdIds = $butir->standarSpmi->pluck('id')->all();
-                $buktiButir = $semuaBukti->filter(function (DokumenBukti $b) use ($butir, $pengajuan, $stdIds): bool {
-                    $viaTag = $b->tagButir->contains(
-                        fn ($t) => (int) $t->lembaga_akreditasi_id === (int) $pengajuan->lembaga_akreditasi_id
-                            && strcasecmp($t->kode_butir, $butir->kode) === 0
-                    );
-                    $viaSpmi = $stdIds !== [] && $b->standarSpmi->whereIn('id', $stdIds)->isNotEmpty();
+                $sb = $skorByButir->get($butir->id);
+                $extraIds = $sb ? $sb->dokumenBukti->pluck('id')->map(fn ($id): int => (int) $id)->all() : [];
 
-                    return $viaTag || $viaSpmi;
-                });
+                $buktiButir = PemetaBuktiButir::saringUntukButir(
+                    $semuaBukti,
+                    $butir,
+                    (int) $pengajuan->lembaga_akreditasi_id,
+                    $extraIds,
+                );
 
                 $buktiKriteria = $buktiKriteria->merge($buktiButir);
 
-                $sb = $skorByButir->get($butir->id);
                 $skor = $sb?->skorEfektif();
                 if ($skor !== null) {
                     $skorList[] = $skor;
