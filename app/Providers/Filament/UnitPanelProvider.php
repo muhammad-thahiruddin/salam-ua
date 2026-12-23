@@ -22,7 +22,8 @@ use App\Filament\Resources\SesiPenilaianResource;
 use App\Filament\Resources\SnapshotDataResource;
 use App\Filament\Resources\TargetCapaianSpmiResource;
 use App\Filament\Resources\TemuanAuditResource;
-use Filament\Http\Middleware\Authenticate;
+use App\Http\Middleware\AuthenticatePanel;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -30,6 +31,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -46,9 +48,20 @@ class UnitPanelProvider extends PanelProvider
             ->id('unit')
             ->path('unit')
             ->brandName('SALAM-UA · Portal Unit')
-            ->login()
             ->profile(EditProfilPengguna::class, isSimple: false)
             ->databaseNotifications()
+            ->userMenuItems([
+                Action::make('ke_panel_admin')
+                    ->label('Pindah ke Panel LPM (/admin)')
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->url('/admin')
+                    ->visible(fn (): bool => auth()->user()?->bolehAksesPanelId('admin') ?? false),
+                Action::make('ke_portal_audit')
+                    ->label('Pindah ke Portal Auditor (/audit)')
+                    ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                    ->url('/audit')
+                    ->visible(fn (): bool => auth()->user()?->bolehAksesPanelId('audit') ?? false),
+            ])
             ->colors([
                 'primary' => Color::Teal,
             ])
@@ -98,7 +111,7 @@ class UnitPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                AuthenticatePanel::class,
             ]);
     }
 }

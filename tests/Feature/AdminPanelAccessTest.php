@@ -24,8 +24,9 @@ class AdminPanelAccessTest extends TestCase
 
     public function test_tamu_diarahkan_ke_halaman_login_admin(): void
     {
-        $this->get('/admin')->assertRedirect('/admin/login');
-        $this->get('/admin/login')->assertOk();
+        $this->get('/admin')->assertRedirect('/login');
+        $this->get('/admin/login')->assertRedirect('/login');
+        $this->get('/login')->assertOk();
     }
 
     public function test_pengguna_gpm_ditolak_mengakses_panel_admin(): void

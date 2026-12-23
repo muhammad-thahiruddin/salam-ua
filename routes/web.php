@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginTerpaduController;
 use App\Http\Controllers\DokumenBuktiController;
 use App\Http\Controllers\PortalAsesorController;
 use App\Http\Controllers\SurveiPublikController;
@@ -10,7 +11,15 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/login', fn () => redirect('/'))->name('login');
+// Satu Pintu Masuk Terpadu SALAM-UA (otomatis mengarahkan ke /admin, /unit, atau /audit sesuai peran)
+Route::get('/login', [LoginTerpaduController::class, 'tampilForm'])->name('login');
+Route::post('/login', [LoginTerpaduController::class, 'masuk'])->name('login.post');
+Route::post('/logout', [LoginTerpaduController::class, 'keluar'])->name('logout');
+
+// Kompatibilitas tautan lama agar bookmark /admin/login, /unit/login, /audit/login tetap lancar
+Route::redirect('/admin/login', '/login');
+Route::redirect('/unit/login', '/login');
+Route::redirect('/audit/login', '/login');
 
 // Pratinjau & Unduh Berkas Privat Bank Bukti (Terautentikasi sesuai RBAC & Unit/Prodi)
 Route::get('/dokumen-bukti/{bukti}/berkas', [DokumenBuktiController::class, 'berkas'])

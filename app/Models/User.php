@@ -63,14 +63,36 @@ class User extends Authenticatable implements FilamentUser
             ->dontSubmitEmptyLogs();
     }
 
-    public function canAccessPanel(Panel $panel): bool
+    public function bolehAksesPanelId(string $panelId): bool
     {
-        return match ($panel->getId()) {
+        return match ($panelId) {
             'admin' => $this->hasAnyRole(['super_admin', 'lpm', 'pimpinan_univ']),
             'unit' => $this->hasAnyRole(['super_admin', 'lpm', 'dekan', 'upm', 'kaprodi', 'gpm', 'unit_data']),
             'audit' => $this->hasAnyRole(['super_admin', 'lpm', 'auditor', 'asesor_internal']),
             default => false,
         };
+    }
+
+    public function urlPanelUtama(): ?string
+    {
+        if ($this->bolehAksesPanelId('admin')) {
+            return '/admin';
+        }
+
+        if ($this->bolehAksesPanelId('unit')) {
+            return '/unit';
+        }
+
+        if ($this->bolehAksesPanelId('audit')) {
+            return '/audit';
+        }
+
+        return null;
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->bolehAksesPanelId($panel->getId());
     }
 
     public function unit(): BelongsTo

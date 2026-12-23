@@ -178,6 +178,52 @@
             max-width: 760px;
         }
 
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.35rem 0 1.25rem;
+        }
+
+        .btn-hero-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.72rem 1.35rem;
+            border-radius: 0.7rem;
+            background: #f59e0b;
+            color: #0f172a;
+            font-size: 0.92rem;
+            font-weight: 800;
+            text-decoration: none;
+            box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.55);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .btn-hero-primary:hover {
+            background: #fbbf24;
+            transform: translateY(-1px);
+        }
+
+        .btn-hero-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.72rem 1.2rem;
+            border-radius: 0.7rem;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .btn-hero-secondary:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
         .pillars {
             display: flex;
             flex-wrap: wrap;
@@ -381,14 +427,19 @@
                 <div class="top-actions">
                     <span class="chip-stat">8 UPPS · 23 Prodi · 9 LAM + APT</span>
                     <button type="button" id="themeToggle" class="theme-btn">Mode Terang / Gelap</button>
+                    <a href="{{ route('login') }}" class="btn-hero-primary" style="padding: 0.38rem 0.95rem; font-size: 0.8rem;">Masuk →</a>
                 </div>
             </div>
 
             <div class="hero-kicker">Portal Terpadu Penjaminan Mutu &amp; Akreditasi</div>
             <h1>SALAM-UA</h1>
             <p class="hero-sub">
-                Sistem Administrasi Layanan Akreditasi dan Mutu Universitas Annuqayah — satu ekosistem untuk PPEPP/SPMI, Audit Mutu Internal Multi-LAM, Simulasi Akreditasi, Portal Asesor Eksternal, dan Survei Anonim.
+                Sistem Administrasi Layanan Akreditasi dan Mutu Universitas Annuqayah — satu pintu masuk untuk Pimpinan, LPM, Dekan/UPM, Kaprodi/GPM, dan Auditor Internal; otomatis diarahkan ke panel sesuai peran.
             </p>
+            <div class="hero-actions">
+                <a href="{{ route('login') }}" class="btn-hero-primary">Masuk SALAM-UA (Satu Pintu) →</a>
+                <a href="{{ url('/survei') }}" class="btn-hero-secondary">Isi Survei / EDOM Anonim</a>
+            </div>
             <div class="pillars">
                 <span class="pillar">1. PPEPP / SPMI</span>
                 <span class="pillar">2. AMI Multi-LAM (500 Butir)</span>
