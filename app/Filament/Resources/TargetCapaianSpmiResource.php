@@ -64,7 +64,7 @@ class TargetCapaianSpmiResource extends Resource
                 ->columnSpanFull(),
             Select::make('prodi_id')
                 ->label('Program Studi (Kosongkan untuk Target Universitas)')
-                ->relationship('prodi', 'nama', fn (Builder $q) => ScopeAksesUnit::opsiProdiQuery($q))
+                ->relationship('prodi', 'nama', fn (Builder $query) => ScopeAksesUnit::opsiProdiQuery($query))
                 ->searchable()
                 ->preload(),
             TextInput::make('tahun')->label('Tahun')->numeric()->default((int) now()->year)->required(),

@@ -96,9 +96,9 @@ class ButirInstrumenResource extends Resource
                 SelectFilter::make('versi')
                     ->label('Versi Instrumen')
                     ->options(fn () => VersiInstrumen::pluck('nama', 'id'))
-                    ->query(fn (Builder $q, array $data) => filled($data['value'] ?? null)
-                        ? $q->whereHas('kriteria', fn ($kq) => $kq->where('versi_instrumen_id', $data['value']))
-                        : $q),
+                    ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null)
+                        ? $query->whereHas('kriteria', fn ($kq) => $kq->where('versi_instrumen_id', $data['value']))
+                        : $query),
                 SelectFilter::make('klaster')->label('Klaster')->options(KlasterStandar::class),
                 SelectFilter::make('tipe_butir')->label('Tipe')->options(TipeButir::class),
                 TernaryFilter::make('is_syarat_perlu')->label('Syarat Perlu'),

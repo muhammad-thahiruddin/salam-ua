@@ -81,7 +81,7 @@ class PengajuanAkreditasiResource extends Resource
                     TextInput::make('tahun_ts')->label('Tahun Sekarang (TS)')->numeric()->default((int) now()->year)->required(),
                     Select::make('prodi_id')
                         ->label('Program Studi (Kosongkan untuk APT Institusi)')
-                        ->relationship('prodi', 'nama', fn (Builder $q) => ScopeAksesUnit::opsiProdiQuery($q))
+                        ->relationship('prodi', 'nama', fn (Builder $query) => ScopeAksesUnit::opsiProdiQuery($query))
                         ->searchable()
                         ->preload()
                         ->live()

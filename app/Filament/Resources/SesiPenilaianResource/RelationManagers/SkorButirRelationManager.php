@@ -31,6 +31,8 @@ class SkorButirRelationManager extends RelationManager
 {
     protected static string $relationship = 'skorButir';
 
+    protected static bool $isLazy = false;
+
     protected static ?string $title = 'Lembar Kerja Penilaian Butir (Evaluasi Diri, Auditor & Simulasi AK 2 Asesor)';
 
     public function form(Schema $schema): Schema
@@ -111,9 +113,9 @@ class SkorButirRelationManager extends RelationManager
                 ->relationship(
                     name: 'dokumenBukti',
                     titleAttribute: 'judul',
-                    modifyQueryUsing: fn (Builder $q) => $this->ownerRecord->prodi
+                    modifyQueryUsing: fn (Builder $query) => $this->ownerRecord->prodi
                         ? DokumenBukti::berlakuUntukProdi($this->ownerRecord->prodi)
-                        : $q
+                        : $query
                 )
                 ->getOptionLabelFromRecordUsing(fn (DokumenBukti $b): string => "{$b->kode_bukti} — {$b->judul} ({$b->status_validasi->getLabel()})")
                 ->searchable()
@@ -130,7 +132,7 @@ class SkorButirRelationManager extends RelationManager
         $isUnitPanel = Filament::getCurrentPanel()?->getId() === 'unit';
 
         return $table
-            ->modifyQueryUsing(fn (Builder $q) => $q->with(['butir.kriteria', 'dokumenBukti']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['butir.kriteria', 'dokumenBukti']))
             ->columns([
                 TextColumn::make('butir.kriteria.kode')->label('Krit.')->badge()->color('gray'),
                 TextColumn::make('butir.kode')->label('Butir')->weight('semibold')->searchable(),
@@ -172,22 +174,22 @@ class SkorButirRelationManager extends RelationManager
                 SelectFilter::make('kriteria')
                     ->label('Kriteria')
                     ->options(fn () => KriteriaInstrumen::where('versi_instrumen_id', $this->ownerRecord->versi_instrumen_id)->orderBy('urutan')->pluck('nama', 'id'))
-                    ->query(fn (Builder $q, array $data) => filled($data['value'] ?? null)
-                        ? $q->whereHas('butir', fn ($bq) => $bq->where('kriteria_instrumen_id', $data['value']))
-                        : $q),
+                    ->query(fn (Builder $query, array $data) => filled($data['value'] ?? null)
+                        ? $query->whereHas('butir', fn ($bq) => $bq->where('kriteria_instrumen_id', $data['value']))
+                        : $query),
                 TernaryFilter::make('syarat_perlu')
                     ->label('Syarat Perlu')
                     ->queries(
-                        true: fn (Builder $q) => $q->whereHas('butir', fn ($bq) => $bq->where('is_syarat_perlu', true)),
-                        false: fn (Builder $q) => $q->whereHas('butir', fn ($bq) => $bq->where('is_syarat_perlu', false)),
+                        true: fn (Builder $query) => $query->whereHas('butir', fn ($bq) => $bq->where('is_syarat_perlu', true)),
+                        false: fn (Builder $query) => $query->whereHas('butir', fn ($bq) => $bq->where('is_syarat_perlu', false)),
                     ),
                 TernaryFilter::make('selisih_tinggi')
                     ->label('Selisih Asesor ≥ 1.0')
                     ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('skor_asesor_1')
+                        true: fn (Builder $query) => $query->whereNotNull('skor_asesor_1')
                             ->whereNotNull('skor_asesor_2')
                             ->whereRaw('ABS(skor_asesor_1 - skor_asesor_2) >= 1.0'),
-                        false: fn (Builder $q) => $q->where(function (Builder $sub): void {
+                        false: fn (Builder $query) => $query->where(function (Builder $sub): void {
                             $sub->whereNull('skor_asesor_1')
                                 ->orWhereNull('skor_asesor_2')
                                 ->orWhereRaw('ABS(skor_asesor_1 - skor_asesor_2) < 1.0');
@@ -196,8 +198,8 @@ class SkorButirRelationManager extends RelationManager
                 TernaryFilter::make('sudah_dinilai')
                     ->label('Skor Final')
                     ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('skor_auditor'),
-                        false: fn (Builder $q) => $q->whereNull('skor_auditor')->where('is_na', false),
+                        true: fn (Builder $query) => $query->whereNotNull('skor_auditor'),
+                        false: fn (Builder $query) => $query->whereNull('skor_auditor')->where('is_na', false),
                     ),
             ])
             ->headerActions([

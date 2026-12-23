@@ -122,6 +122,13 @@ class Sprint4PenguatanTest extends TestCase
         $this->assertEquals(3.25, $skorFinal);
         $this->assertEquals(3.25, (float) $sb->fresh()->skor_auditor);
         $this->assertStringContainsString('RPS', (string) $sb->fresh()->catatan_rekonsiliasi);
+
+        // Pastikan RelationManager Lembar Kerja Penilaian Butir dapat dirender tanpa galat query Filament v4
+        $admin = User::where('email', 'admin@annuqayah.ac.id')->firstOrFail();
+        $this->actingAs($admin)
+            ->get("/admin/sesi-penilaian/{$sesi->id}/edit")
+            ->assertOk()
+            ->assertSee('Lembar Kerja Penilaian Butir');
     }
 
     public function test_generator_draf_led_otomatis_pdf_word_dan_tampil_di_portal_asesor(): void
