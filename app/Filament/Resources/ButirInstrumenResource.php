@@ -72,7 +72,7 @@ class ButirInstrumenResource extends Resource
                 ->label('Crosswalk Standar SPMI (Permen 39/2025)')
                 ->multiple()
                 ->relationship('standarSpmi', 'nama')
-                ->getOptionLabelFromRecordUsing(fn ($r): string => "{$r->kode} — {$r->nama}")
+                ->getOptionLabelFromRecordUsing(fn ($record): string => "{$record->kode} — {$record->nama}")
                 ->preload()
                 ->columnSpanFull(),
             Textarea::make('bukti_diharapkan')->label('Daftar Bukti Sahih yang Diharapkan')->rows(2)->columnSpanFull(),

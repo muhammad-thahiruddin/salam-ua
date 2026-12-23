@@ -57,7 +57,7 @@ class TargetCapaianSpmiResource extends Resource
             Select::make('standar_spmi_id')
                 ->label('Standar SPMI')
                 ->relationship('standarSpmi', 'nama')
-                ->getOptionLabelFromRecordUsing(fn ($s): string => "{$s->kode} — {$s->nama}")
+                ->getOptionLabelFromRecordUsing(fn ($record): string => "{$record->kode} — {$record->nama}")
                 ->searchable()
                 ->preload()
                 ->required()

@@ -69,7 +69,7 @@ class TemuanAuditResource extends Resource
             Select::make('sesi_penilaian_id')
                 ->label('Sesi Penilaian')
                 ->relationship('sesiPenilaian', 'id')
-                ->getOptionLabelFromRecordUsing(fn ($r): string => ($r->siklusAmi?->kode ?? 'Simulasi') . ' · ' . ($r->prodi?->nama ?? ''))
+                ->getOptionLabelFromRecordUsing(fn ($record): string => ($record->siklusAmi?->kode ?? 'Simulasi') . ' · ' . ($record->prodi?->nama ?? ''))
                 ->searchable()
                 ->preload()
                 ->required(),
@@ -77,7 +77,7 @@ class TemuanAuditResource extends Resource
             Select::make('standar_spmi_id')
                 ->label('Standar SPMI')
                 ->relationship('standarSpmi', 'nama')
-                ->getOptionLabelFromRecordUsing(fn ($s): string => "{$s->kode} — {$s->nama}")
+                ->getOptionLabelFromRecordUsing(fn ($record): string => "{$record->kode} — {$record->nama}")
                 ->searchable()
                 ->preload(),
             Select::make('status')->label('Status')->options(StatusTemuan::class)->default(StatusTemuan::Draf)->required()->native(false),
@@ -90,7 +90,7 @@ class TemuanAuditResource extends Resource
             Select::make('bukti_penyelesaian_id')
                 ->label('Bukti Penyelesaian (dari Bank Bukti)')
                 ->relationship('buktiPenyelesaian', 'judul')
-                ->getOptionLabelFromRecordUsing(fn (DokumenBukti $b): string => "{$b->kode_bukti} — {$b->judul}")
+                ->getOptionLabelFromRecordUsing(fn (DokumenBukti $record): string => "{$record->kode_bukti} — {$record->judul}")
                 ->searchable()
                 ->preload()
                 ->columnSpanFull(),
