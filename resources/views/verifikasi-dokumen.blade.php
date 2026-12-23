@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Dokumen — SIMUTU-UA</title>
+    <title>Verifikasi Dokumen — SALAM-UA</title>
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; margin: 0; padding: 24px; }
         .card { max-width: 640px; margin: 32px auto; background: #fff; border-radius: 14px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,.06); border: 1px solid #e5e7eb; }
@@ -19,12 +19,12 @@
 </head>
 <body>
     <div class="card">
-        <div style="font-weight: 800; color: #059669; letter-spacing: .5px; margin-bottom: 10px;">SIMUTU-UA · LPM UNIVERSITAS ANNUQAYAH</div>
+        <div style="font-weight: 800; color: #059669; letter-spacing: .5px; margin-bottom: 10px;">SALAM-UA · LPM UNIVERSITAS ANNUQAYAH</div>
 
         @if ($dokumen)
             <span class="badge-ok">DOKUMEN SAH &amp; TERVERIFIKASI</span>
             <h1>{{ $dokumen->judul }}</h1>
-            <div class="sub">Dokumen ini diterbitkan secara resmi oleh sistem SIMUTU-UA.</div>
+            <div class="sub">Dokumen ini diterbitkan secara resmi oleh sistem SALAM-UA.</div>
 
             <table>
                 <tr><td class="k">Nomor Dokumen</td><td>{{ $dokumen->nomor_dokumen ?: '—' }}</td></tr>

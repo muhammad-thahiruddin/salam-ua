@@ -10,7 +10,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class SimutuSeedTest extends TestCase
+class SalamSeedTest extends TestCase
 {
     use RefreshDatabase;
 

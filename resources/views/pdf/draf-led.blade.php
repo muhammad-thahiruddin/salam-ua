@@ -31,7 +31,7 @@
 @else
     <div class="kop">
         <div style="font-weight:bold; font-size:13pt; color:#064e3b;">LEMBAGA PENJAMINAN MUTU (LPM) UNIVERSITAS ANNUQAYAH</div>
-        <div style="font-size:9pt; color:#475569;">Sistem Informasi Mutu Terpadu (SIMUTU-UA) · Guluk-Guluk, Sumenep</div>
+        <div style="font-size:9pt; color:#475569;">Sistem Administrasi Layanan Akreditasi dan Mutu (SALAM-UA) · Guluk-Guluk, Sumenep</div>
     </div>
 @endif
 
@@ -155,7 +155,7 @@
 @endforeach
 
 <div class="footer">
-    Dihasilkan otomatis oleh SIMUTU-UA · Lembaga Penjaminan Mutu Universitas Annuqayah · {{ now()->format('d M Y H:i') }} WIB
+    Dihasilkan otomatis oleh SALAM-UA · Lembaga Penjaminan Mutu Universitas Annuqayah · {{ now()->format('d M Y H:i') }} WIB
 </div>
 </body>
 </html>

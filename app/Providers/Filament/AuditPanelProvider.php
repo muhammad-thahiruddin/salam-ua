@@ -29,7 +29,7 @@ class AuditPanelProvider extends PanelProvider
         return $panel
             ->id('audit')
             ->path('audit')
-            ->brandName('SIMUTU-UA · Portal Auditor')
+            ->brandName('SALAM-UA · Portal Auditor')
             ->login()
             ->databaseNotifications()
             ->colors([

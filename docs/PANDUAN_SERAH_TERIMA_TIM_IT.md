@@ -1,14 +1,14 @@
-# Panduan Serah Terima & Review Teknis — SIMUTU-UA (Untuk Tim IT Universitas Annuqayah)
+# Panduan Serah Terima & Review Teknis — SALAM-UA (Untuk Tim IT Universitas Annuqayah)
 
 Dokumen ini disusun oleh **Lembaga Penjaminan Mutu (LPM) Universitas Annuqayah** sebagai pengantar teknis untuk **Tim IT** dalam melakukan *code review*, uji coba di *staging*, integrasi dengan sistem kampus (SIAKAD/Neo Feeder/WA Gateway), serta *deployment* ke server produksi.
 
-Dokumen spesifikasi fungsional dan arsitektur lengkap tersedia pada [`blueprint_simutu_ua.md`](blueprint_simutu_ua.md).
+Dokumen spesifikasi fungsional dan arsitektur lengkap tersedia pada [`blueprint_salam_ua.md`](blueprint_salam_ua.md).
 
 ---
 
 ## 1. Ringkasan Sistem & Stack Teknologi
 
-**SIMUTU-UA** (*Sistem Informasi Mutu Terpadu Universitas Annuqayah*) mencakup 5 pilar mutu:
+**SALAM-UA** (*Sistem Administrasi Layanan Akreditasi dan Mutu Universitas Annuqayah*) mencakup 5 pilar mutu:
 1. **PPEPP / SPMI (M3)**: 4 Perangkat SPMI berversi, Target & Monev Capaian 16 Standar SPMI, Rapat Tinjauan Manajemen (RTM).
 2. **Data Induk (M0) & Bank Bukti Hybrid (M1)**: 7 domain data induk dengan *staging* impor Excel & Snapshot TS terbekukan; Bank Bukti hybrid (unggah privat maks. 20 MB + tautan Google Drive), pewarisan bukti Universitas/Fakultas, validasi berjenjang (`Draf → GPM → UPM → LPM`) dengan pemisahan kewenangan.
 3. **Mesin Instrumen Multi-LAM (M2) & AMI (M4)**: 10 versi instrumen (500 butir) mencakup **100% dari 9 Lembaga Akreditasi + APT Institusi**, rumus kuantitatif otomatis, blokir konflik kepentingan *homebase* & bentrok jadwal auditor, lembar kerja 2 asesor + rekonsiliasi, PTK, serta cetak PDF berkop LPM + QR Code verifikasi (`/verifikasi/{token}`).
@@ -34,7 +34,7 @@ Dokumen spesifikasi fungsional dan arsitektur lengkap tersedia pada [`blueprint_
 Paket ZIP ini **sengaja tidak menyertakan** `vendor/`, `.env`, `database/database.sqlite`, maupun *log* lokal agar bersih dan aman.
 
 ```bash
-cd simutu-ua
+cd salam-ua
 
 # 1. Pasang dependensi PHP sesuai composer.lock
 composer install --no-interaction
@@ -49,13 +49,13 @@ Edit berkas `.env`:
 ```env
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://simutu.annuqayah.ac.id
+APP_URL=https://salam.ua.ac.id
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=simutu_ua
-DB_USERNAME=simutu_user
+DB_DATABASE=salam_ua
+DB_USERNAME=salam_user
 DB_PASSWORD=password_kuat_anda
 ```
 *(Untuk coba cepat di lokal memakai SQLite, cukup biarkan `DB_CONNECTION=sqlite` dan buat berkas kosong `database/database.sqlite`.)*
@@ -69,7 +69,7 @@ php artisan migrate --seed
 php artisan storage:link
 php artisan optimize:clear
 
-# 5. Jalankan seluruh pengujian otomatis (34 tes, 366 asersi — menggunakan SQLite :memory:)
+# 5. Jalankan seluruh pengujian otomatis (36 tes, 420+ asersi — menggunakan SQLite :memory:)
 php artisan test
 ```
 
@@ -114,7 +114,7 @@ Seluruh integrasi eksternal dirancang **opsional dengan fallback aman** agar sis
 
 ### A. API Prasyarat KHS untuk SIAKAD
 - **Endpoint**: `GET /api/survei/status?nim={NIM}&survei={SLUG_OPSIONAL}`
-- **Autentikasi**: Header `X-API-KEY` dicocokkan dengan `SIMUTU_SIAKAD_API_KEY` di `.env`.
+- **Autentikasi**: Header `X-API-KEY` dicocokkan dengan `SALAM_SIAKAD_API_KEY` di `.env` (mendukung fallback kompatibel `SIMUTU_SIAKAD_API_KEY`).
 - **Contoh Respons `200 OK`**:
   ```json
   {
@@ -125,7 +125,7 @@ Seluruh integrasi eksternal dirancang **opsional dengan fallback aman** agar sis
       {
         "slug": "edom-2026-ganjil",
         "judul": "Evaluasi Dosen oleh Mahasiswa (EDOM)",
-        "url": "https://simutu.annuqayah.ac.id/survei/edom-2026-ganjil"
+        "url": "https://salam.ua.ac.id/survei/edom-2026-ganjil"
       }
     ]
   }
@@ -158,16 +158,16 @@ Seluruh integrasi eksternal dirancang **opsional dengan fallback aman** agar sis
   - `AsistenMutuService.php` — Analisis kesenjangan & pengayaan LED (Gemini/heuristik)
   - `PaketBuktiZipService.php` & `CekTautanBuktiService.php` — ZIP berindeks Asesor & cek tautan GDrive
   - `SurveiService.php` & `NotifikasiMutuService.php`
-- `app/Filament/` — Resource, RelationManager, Pages (`MatriksKelengkapanBukti`, `SimulasiWhatIf`), dan Widgets (`SimutuStatsOverview`, `ProdiPerLembagaChart`, `PetaKesiapanProdiWidget`).
+- `app/Filament/` — Resource, RelationManager, Pages (`MatriksKelengkapanBukti`, `SimulasiWhatIf`), dan Widgets (`SalamStatsOverview`, `ProdiPerLembagaChart`, `PetaKesiapanProdiWidget`).
 - `database/migrations/` — 9 berkas migrasi terstruktur (DB-agnostic SQLite & MySQL).
 - `database/seeders/` — Master data riil UA + 10 instrumen resmi/terselaraskan untuk 9 lembaga akreditasi + APT (total 500 butir).
-- `tests/Feature/` & `tests/Unit/` — 34 pengujian otomatis (366 asersi) mencakup RBAC, Data Induk, Bank Bukti, Mesin Instrumen 9 LAM + APT, AMI, PDF+QR, Survei Anonim, Portal Asesor, LED, Asisten Mutu, dan Notifikasi.
+- `tests/Feature/` & `tests/Unit/` — 36 pengujian otomatis (420+ asersi) mencakup RBAC, Data Induk, Bank Bukti, Mesin Instrumen 9 LAM + APT, AMI, PDF+QR, Survei Anonim, Portal Asesor, LED, Asisten Mutu, Notifikasi, serta uji smoke seluruh 25 form Filament.
 
 ---
 
 ## 6. Rekomendasi Deployment & Keamanan Produksi
 
-1. **Web Server (Nginx)**: Arahkan `root` ke `simutu-ua/public`, aktifkan HTTPS (Let's Encrypt), dan atur `client_max_body_size 25M;` (selaras batas unggahan bukti 20 MB) serta `upload_max_filesize = 25M` & `post_max_size = 30M` di `php.ini`.
+1. **Web Server (Nginx)**: Arahkan `root` ke `salam-ua/public`, aktifkan HTTPS (Let's Encrypt) pada domain `salam.ua.ac.id`, dan atur `client_max_body_size 25M;` (selaras batas unggahan bukti 20 MB) serta `upload_max_filesize = 25M` & `post_max_size = 30M` di `php.ini`.
 2. **Hak Akses Folder**: Pastikan user web server (`www-data`) memiliki izin tulis ke `storage/` dan `bootstrap/cache/`.
 3. **Penyimpanan Privat**: Berkas SK Akreditasi & dokumen Bank Bukti disimpan di `storage/app/private` (tidak dapat diakses langsung lewat URL publik; hanya lewat stream terautentikasi/Portal Asesor ber-PIN). Pastikan direktori ini masuk dalam **backup harian** bersama *dump* database MySQL.
 4. **Optimasi Produksi**: Setelah *deploy*, jalankan `php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan filament:optimize`.

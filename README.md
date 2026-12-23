@@ -1,8 +1,8 @@
-# SIMUTU-UA — Sistem Informasi Mutu Terpadu Universitas Annuqayah
+# SALAM-UA — Sistem Administrasi Layanan Akreditasi dan Mutu Universitas Annuqayah
 
 Platform terpadu LPM Universitas Annuqayah untuk mendukung siklus **PPEPP (SPMI)**, **Audit Mutu Internal (AMI)** per LAM, **Simulasi Akreditasi**, **Portal Asesor**, dan **Kuesioner/Survei Anonim**.
 
-Blueprint lengkap arsitektur, model data, peran, dan roadmap tersedia di [`../sistem_mutu_terpadu/blueprint_simutu_ua.md`](../sistem_mutu_terpadu/blueprint_simutu_ua.md).
+Blueprint lengkap arsitektur, model data, peran, dan roadmap tersedia di [`docs/blueprint_salam_ua.md`](docs/blueprint_salam_ua.md).
 
 ## Teknologi
 
@@ -13,7 +13,7 @@ Blueprint lengkap arsitektur, model data, peran, dan roadmap tersedia di [`../si
 
 ## Setup & Menjalankan di Lokal (Windows)
 
-Cara paling praktis: klik dua kali [`jalankan_simutu.bat`](jalankan_simutu.bat), lalu buka:
+Cara paling praktis: klik dua kali [`jalankan_salam.bat`](jalankan_salam.bat), lalu buka:
 - **Panel LPM / Admin:** `http://127.0.0.1:8010/admin`
 - **Panel Unit (Dekan / UPM / Kaprodi / GPM / Unit Data):** `http://127.0.0.1:8010/unit`
 - **Panel Auditor / Asesor Internal:** `http://127.0.0.1:8010/audit`
@@ -25,7 +25,7 @@ Atau melalui PowerShell:
 
 ```powershell
 $env:Path = "e:\projects\ami_ua_2026\.tools\php;e:\projects\ami_ua_2026\.tools\composer;" + $env:Path
-Set-Location e:\projects\ami_ua_2026\simutu-ua
+Set-Location e:\projects\ami_ua_2026\salam-ua
 php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8010
 ```
@@ -113,7 +113,7 @@ php artisan db:seed --class=PilotTiDemoSeeder
 Seluruh fitur tetap berjalan normal secara lokal tanpa konfigurasi tambahan. Untuk mengaktifkan integrasi eksternal di server produksi:
 
 ```env
-SIMUTU_SIAKAD_API_KEY=rahasia-api-siakad
+SALAM_SIAKAD_API_KEY=rahasia-api-siakad
 GEMINI_API_KEY=api-key-google-ai-studio
 GEMINI_MODEL=gemini-2.5-flash
 WA_GATEWAY_URL=https://api.fonnte.com/send

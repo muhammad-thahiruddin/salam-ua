@@ -41,7 +41,7 @@ class UnitPanelProvider extends PanelProvider
         return $panel
             ->id('unit')
             ->path('unit')
-            ->brandName('SIMUTU-UA · Portal Unit')
+            ->brandName('SALAM-UA · Portal Unit')
             ->login()
             ->databaseNotifications()
             ->colors([

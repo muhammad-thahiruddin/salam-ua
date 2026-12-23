@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $survei->judul }} — SIMUTU-UA</title>
+    <title>{{ $survei->judul }} — SALAM-UA</title>
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; margin: 0; padding: 16px; }
         .wrap { max-width: 720px; margin: 0 auto; }
@@ -21,7 +21,7 @@
 <body>
 <div class="wrap">
     <div class="card">
-        <div style="font-size:12px; font-weight:700; color:#059669;">SIMUTU-UA · {{ $survei->jenis->getLabel() }}</div>
+        <div style="font-size:12px; font-weight:700; color:#059669;">SALAM-UA · {{ $survei->jenis->getLabel() }}</div>
         <h1 style="margin:6px 0 8px; font-size:21px;">{{ $survei->judul }}</h1>
         <p style="margin:0; font-size:14px; color:#4b5563;">{{ $survei->deskripsi }}</p>
     </div>

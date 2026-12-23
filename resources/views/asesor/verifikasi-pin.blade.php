@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Asesor Akreditasi — SIMUTU-UA</title>
+    <title>Portal Asesor Akreditasi — SALAM-UA</title>
     <style>
         body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
         .card { max-width: 540px; margin: 40px auto; background: #1e293b; border-radius: 14px; padding: 28px; border: 1px solid #334155; }

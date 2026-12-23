@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bukti Pengisian Survei — SIMUTU-UA</title>
+    <title>Bukti Pengisian Survei — SALAM-UA</title>
     <style>
         body { font-family: system-ui, sans-serif; background: #f3f4f6; color: #111827; padding: 20px; }
         .card { max-width: 520px; margin: 24px auto; background: #fff; border-radius: 14px; padding: 26px; text-align: center; border: 1px solid #d1fae5; box-shadow: 0 8px 20px rgba(0,0,0,.05); }

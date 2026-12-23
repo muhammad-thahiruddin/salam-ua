@@ -36,7 +36,7 @@ return [
     ],
 
     'siakad' => [
-        'api_key' => env('SIMUTU_SIAKAD_API_KEY'),
+        'api_key' => env('SALAM_SIAKAD_API_KEY', env('SIMUTU_SIAKAD_API_KEY')),
     ],
 
     'gemini' => [

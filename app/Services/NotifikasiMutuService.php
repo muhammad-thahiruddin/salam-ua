@@ -49,7 +49,7 @@ class NotifikasiMutuService
         if ($kirimWa && filled($penerima->no_wa)) {
             $logWa = $this->kirimWhatsapp(
                 $penerima->no_wa,
-                "*[SIMUTU-UA]* {$judul}\n\n{$pesan}",
+                "*[SALAM-UA]* {$judul}\n\n{$pesan}",
                 $penerima->id,
                 $konteksTipe,
                 $konteksId,
@@ -78,7 +78,7 @@ class NotifikasiMutuService
         $nomorBersih = $this->normalisasiNomorWa($nomorWa);
         $url = config('services.whatsapp.url');
         $token = config('services.whatsapp.token');
-        $judulLog = $judul ?: 'Pesan WhatsApp SIMUTU-UA';
+        $judulLog = $judul ?: 'Pesan WhatsApp SALAM-UA';
 
         if (blank($url) || blank($token)) {
             return LogNotifikasi::create([
@@ -160,7 +160,7 @@ class NotifikasiMutuService
         $sisa = $sk->labelPeringatan();
         $judul = "Peringatan Masa Berlaku SK Akreditasi — {$namaObjek}";
         $pesan = "SK {$sk->lembagaAkreditasi?->singkatan} Nomor {$sk->nomor_sk} (Peringkat {$sk->peringkat->getLabel()}) "
-            . "berlaku sampai {$sk->berlaku_sampai->format('d M Y')} ({$sisa}). Mohon percepat persiapan dokumen & bukti re-akreditasi di SIMUTU-UA.";
+            . "berlaku sampai {$sk->berlaku_sampai->format('d M Y')} ({$sisa}). Mohon percepat persiapan dokumen & bukti re-akreditasi di SALAM-UA.";
 
         $warna = $sk->warnaPeringatan() === 'danger' ? 'danger' : 'warning';
 

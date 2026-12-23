@@ -148,7 +148,7 @@ class DrafLedService
             . ($nilaiSesi !== null
                 ? "Hasil evaluasi internal/simulasi terbaru mencatat nilai {$nilaiSesi} dengan prediksi peringkat \"{$prediksiSesi}\". "
                 : '')
-            . "Sebanyak {$semuaBukti->count()} dokumen bukti terverifikasi LPM (termasuk dokumen induk Universitas dan UPPS) tersedia pada Bank Bukti SIMUTU-UA untuk memverifikasi ketercapaian standar.";
+            . "Sebanyak {$semuaBukti->count()} dokumen bukti terverifikasi LPM (termasuk dokumen induk Universitas dan UPPS) tersedia pada Bank Bukti SALAM-UA untuk memverifikasi ketercapaian standar.";
 
         $draf = [
             'dibuat_pada' => now()->toDateTimeString(),
@@ -273,7 +273,7 @@ class DrafLedService
 
         if ($jumlahBukti > 0) {
             $cuplikanBukti = collect($daftarBukti)->take(5)->map(fn ($b) => "{$b['kode']} ({$b['judul']})")->implode('; ');
-            $paragraf[] = "Ketercapaian kriteria ini didukung oleh {$jumlahBukti} dokumen bukti terverifikasi LPM di Bank Bukti SIMUTU-UA, antara lain: {$cuplikanBukti}.";
+            $paragraf[] = "Ketercapaian kriteria ini didukung oleh {$jumlahBukti} dokumen bukti terverifikasi LPM di Bank Bukti SALAM-UA, antara lain: {$cuplikanBukti}.";
         } else {
             $paragraf[] = 'Catatan kelengkapan: belum ditemukan dokumen bukti berstatus Terverifikasi LPM yang ditautkan pada kriteria ini. Tim GPM/UPM perlu segera melengkapi dan mengajukan verifikasi dokumen.';
         }

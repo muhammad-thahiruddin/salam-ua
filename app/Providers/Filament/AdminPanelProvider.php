@@ -4,7 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Widgets\PetaKesiapanProdiWidget;
 use App\Filament\Widgets\ProdiPerLembagaChart;
-use App\Filament\Widgets\SimutuStatsOverview;
+use App\Filament\Widgets\SalamStatsOverview;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('SIMUTU-UA')
+            ->brandName('SALAM-UA')
             ->login()
             ->databaseNotifications()
             ->colors([
@@ -54,7 +54,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                SimutuStatsOverview::class,
+                SalamStatsOverview::class,
                 ProdiPerLembagaChart::class,
                 PetaKesiapanProdiWidget::class,
             ])

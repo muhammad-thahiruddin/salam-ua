@@ -1,12 +1,12 @@
-# Blueprint SIMUTU-UA
-### Sistem Informasi Mutu Terpadu Universitas Annuqayah
+# Blueprint SALAM-UA
+### Sistem Administrasi Layanan Akreditasi dan Mutu Universitas Annuqayah
 *(nama kerja, bisa diganti)* — LPM Universitas Annuqayah · Versi 1.0 · 22 Desember 2026
 
 ---
 
 ## 1. Ringkasan Eksekutif
 
-SIMUTU-UA adalah **satu platform** untuk lima kebutuhan LPM: **PPEPP (SPMI)**, **AMI**, **Simulasi Akreditasi**, **Akreditasi (Portal Asesor)**, dan **Kuesioner/Survei**. Platform ini dibangun di atas tiga fondasi yang dipakai bersama:
+SALAM-UA adalah **satu platform** untuk lima kebutuhan LPM: **PPEPP (SPMI)**, **AMI**, **Simulasi Akreditasi**, **Akreditasi (Portal Asesor)**, dan **Kuesioner/Survei**. Platform ini dibangun di atas tiga fondasi yang dipakai bersama:
 
 1. **Data Induk**: data dosen, mahasiswa, lulusan, publikasi, PkM, kerja sama, dan keuangan diinput **sekali** oleh unit pemilik data, lalu dipakai berkali-kali.
 2. **Bank Bukti**: satu dokumen bukti diunggah **sekali**, lalu *ditandai* (tag) ke banyak butir: standar SPMI, butir LAMDIK, butir LAMEMBA, dll.
@@ -349,7 +349,7 @@ flowchart LR
 
 - Tabel **partisipasi** (siapa sudah mengisi) dan tabel **respons** (isi jawaban) **tidak saling terhubung**. Urutan respons juga diacak, sehingga jawaban tidak dapat dilacak ke individu, bahkan oleh admin.
 - **Ambang pelaporan minimum:** hasil per dosen atau per kelas baru ditampilkan jika respons ≥ 5, untuk mencegah identifikasi.
-- **Integrasi SIAKAD:** SIMUTU menyediakan endpoint `GET /api/survei/status?nim=...` (dengan kunci API). **Fallback:** jika SIAKAD belum siap, BAAK mengunduh daftar status pengisian (Excel) atau mahasiswa menunjukkan **bukti pengisian ber-QR**.
+- **Integrasi SIAKAD:** SALAM-UA menyediakan endpoint `GET /api/survei/status?nim=...` (dengan kunci API). **Fallback:** jika SIAKAD belum siap, BAAK mengunduh daftar status pengisian (Excel) atau mahasiswa menunjukkan **bukti pengisian ber-QR**.
 
 **Analisis & tindak lanjut:**
 - Indeks Kepuasan per unsur, unit, dan tahun. Tingkat respons dipantau langsung. Analisis Kepentingan–Kinerja (IPA).
@@ -461,7 +461,7 @@ erDiagram
 - **Asisten AI**: cek kesesuaian bukti, ringkasan temuan, saran RTL, draf narasi LED, ekstraksi instrumen dari PDF.
 - Modul **APT (Akreditasi Institusi)**, peringatan masa berlaku, analitik tren multitahun.
 - TTE tersertifikasi (BSrE/Privy), PWA untuk visitasi luring.
-- **AMI 2027 (November) berjalan penuh di SIMUTU-UA** untuk 23 prodi.
+- **AMI 2027 (November) berjalan penuh di SALAM-UA** untuk 23 prodi.
 
 ```mermaid
 flowchart LR

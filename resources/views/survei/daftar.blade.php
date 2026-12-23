@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Survei &amp; Kuesioner — SIMUTU-UA</title>
+    <title>Portal Survei &amp; Kuesioner — SALAM-UA</title>
     <style>
         body { font-family: system-ui, -apple-system, sans-serif; background: #f3f4f6; color: #111827; margin: 0; padding: 20px; }
         .wrap { max-width: 840px; margin: 0 auto; }

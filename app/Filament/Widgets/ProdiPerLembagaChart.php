@@ -7,6 +7,8 @@ use Filament\Widgets\ChartWidget;
 
 class ProdiPerLembagaChart extends ChartWidget
 {
+    protected static bool $isLazy = false;
+
     protected ?string $heading = 'Distribusi Program Studi per Lembaga Akreditasi';
 
     protected static ?int $sort = 2;
